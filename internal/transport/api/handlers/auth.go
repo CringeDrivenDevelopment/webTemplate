@@ -5,15 +5,15 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/labstack/echo/v4"
-	"gorm.io/gorm"
-
 	"backend/internal/infra"
 	"backend/internal/service"
 	"backend/internal/service/auth"
 	"backend/internal/service/user"
 	"backend/internal/transport/api/dto"
 	"backend/pkg/utils"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/labstack/echo/v4"
 )
 
 type Auth struct {
@@ -70,22 +70,17 @@ func (h *Auth) login(echoCtx echo.Context) error {
 	appUser, err := h.userService.GetByEmail(ctx, data.Email)
 
 	if err != nil {
-
-		if !errors.Is(err, gorm.ErrRecordNotFound) {
-
+		if !errors.Is(err, pgx.ErrNoRows) {
 			h.logger.Warn(fmt.Sprintf("login error: email - %s, error - %s", data.Email, err.Error()))
 
 			return utils.Convert(err, h.logger)
-
 		}
 
 		userID, err = h.userService.Create(ctx, data.Email, data.Password)
 		if err != nil {
-
 			h.logger.Warn(fmt.Sprintf("login error: email - %s, error - %s", data.Email, err.Error()))
 
 			return utils.Convert(err, h.logger)
-
 		}
 
 	} else {
