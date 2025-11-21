@@ -63,6 +63,9 @@ build-e2e-push:
     # Run e2e tests
     - cd tests/e2e && ./run.sh
 
+    # Patch docs for PROD url
+    - find ./docs -type f -exec sed -i 's/localhost:8080/team-20-alpha-xi4ivih9.hack.prodcontest.ru/g' {} +
+
     # Push image if tests were completed
     - docker push ${REGISTRY}/${IMAGE_NAME}:${TAG}
   rules:
