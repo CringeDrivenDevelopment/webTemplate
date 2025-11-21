@@ -52,6 +52,9 @@ build-e2e-push:
     # Try to pull previous image for cache (ignore errors if it doesn't exist)
     - docker pull ${REGISTRY}/${IMAGE_NAME}:${CACHE_TAG} || true
 
+    # Patch docs for PROD url
+    - find ./docs -type f -exec sed -i 's/localhost:8080/team-20-alpha-xi4ivih9.hack.prodcontest.ru/g' {} +
+
     # Build with inline caching
     - docker build
       --cache-from ${REGISTRY}/${IMAGE_NAME}:${CACHE_TAG}
@@ -62,9 +65,6 @@ build-e2e-push:
 
     # Run e2e tests
     - cd tests/e2e && ./run.sh
-
-    # Patch docs for PROD url
-    - find ./docs -type f -exec sed -i 's/localhost:8080/team-20-alpha-xi4ivih9.hack.prodcontest.ru/g' {} +
 
     # Push image if tests were completed
     - docker push ${REGISTRY}/${IMAGE_NAME}:${TAG}
