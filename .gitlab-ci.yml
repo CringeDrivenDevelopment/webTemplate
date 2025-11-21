@@ -104,6 +104,9 @@ deploy:
     PRUNE_COMMAND: "docker system prune -af"
     COMPOSE_BASE: "docker compose -f backend/docker-compose.yml"
     CONTAINER_NAME_SUFFIX: ""
+    SSH_USER: "$ENV_SSH_USER"
+    SSH_HOST: "$ENV_SSH_HOST"
+    SSH_PRIVATE_KEY_BASE64: "$ENV_PRIVATE_KEY_BASE64"
   script:
     - AUTH_COMMAND="echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password-stdin";
     - ssh $SSH_ADDRESS "$AUTH_COMMAND"
