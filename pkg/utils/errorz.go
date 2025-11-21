@@ -11,10 +11,10 @@ import (
 )
 
 var (
-	ErrInvalidToken = errors.New("invalid token")
-
-	ErrInvalidPassword = errors.New("invalid password")
-
+	ErrInvalidToken        = errors.New("invalid token")
+	ErrInvalidArea         = errors.New("area could not be less then 1")
+	ErrInvalidRent         = errors.New("rent could not be less then 1")
+	ErrInvalidPassword     = errors.New("invalid password")
 	ErrContextUserNotFound = errors.New("user not found in context")
 	ErrEmailAlreadySignup  = errors.New("email already signup")
 )
@@ -23,7 +23,12 @@ func Convert(functionError error, logger *infra.Logger) error {
 	if errors.Is(functionError, pgx.ErrNoRows) {
 		return echo.ErrNotFound
 	}
-
+	if errors.Is(functionError, ErrInvalidArea) {
+		return echo.ErrBadRequest
+	}
+	if errors.Is(functionError, ErrInvalidRent) {
+		return echo.ErrBadRequest
+	}
 	if errors.Is(functionError, ErrInvalidToken) {
 		return echo.ErrUnauthorized
 	}

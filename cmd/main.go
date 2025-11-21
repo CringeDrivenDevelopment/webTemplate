@@ -1,6 +1,8 @@
 package main
 
 import (
+	"backend/internal/service/report"
+
 	"go.uber.org/fx"
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"
@@ -54,6 +56,7 @@ func main() {
 			),
 
 			user.NewService,
+			report.NewService,
 			auth.NewService,
 		),
 
@@ -68,6 +71,11 @@ func main() {
 		}),
 
 		fx.Invoke(func(auth *handlers.Auth) {
+			// need each of controllers, to register them
+
+			// no need to call infra, apis and services, they're deps, started automatically
+		}),
+		fx.Invoke(func(reports *handlers.Report) {
 			// need each of controllers, to register them
 
 			// no need to call infra, apis and services, they're deps, started automatically

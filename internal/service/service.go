@@ -1,10 +1,20 @@
 package service
 
 import (
+	"backend/internal/models"
 	"context"
 
 	"backend/internal/infra/queries"
 )
+
+type ReportService interface {
+	GetWBTurnover(ctx context.Context, space models.Report) (int, error)
+	GetWBPointInfo(ctx context.Context, args models.PointInfoData) (models.PointInfoResult, error)
+	GetWBCheckPoint(ctx context.Context, space models.Report) (bool, error)
+	GetWBReport(ctx context.Context, space models.Report) (models.WBResult, error)
+	GetOptimalRent(ctx context.Context, space models.Report) (int, error)
+	GetReport(ctx context.Context, space models.Report) (models.ReportResult, error)
+}
 
 // AuthService defines auth service interface
 
