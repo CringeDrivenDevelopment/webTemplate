@@ -8,4 +8,6 @@ packages:
   backend/internal/repository:
     config:
       include-interface-regex: ".*Repository"
-      
+  backend/internal/clients:
+    config:
+      include-interface-regex: ".*Client"

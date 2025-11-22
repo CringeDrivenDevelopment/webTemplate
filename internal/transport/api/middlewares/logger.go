@@ -4,9 +4,10 @@ import (
 	"fmt"
 	"time"
 
-	"backend/internal/infra"
 	"github.com/labstack/echo/v4"
 	"go.uber.org/zap"
+
+	"backend/internal/infra"
 )
 
 func NewLogger(log *infra.Logger) echo.MiddlewareFunc {

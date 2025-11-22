@@ -4,12 +4,13 @@ import (
 	"context"
 	"errors"
 
-	"backend/internal/infra/queries"
-	"backend/internal/metrics"
-	"backend/pkg/utils"
 	"github.com/alexedwards/argon2id"
 	"github.com/jackc/pgx/v5"
 	"github.com/oklog/ulid/v2"
+
+	"backend/internal/infra/queries"
+	"backend/internal/metrics"
+	"backend/pkg/utils"
 )
 
 func (s *Service) Register(ctx context.Context, email, password string) (string, error) {

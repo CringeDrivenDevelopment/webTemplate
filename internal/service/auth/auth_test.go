@@ -6,16 +6,17 @@ import (
 	"testing"
 	"time"
 
-	"backend/internal/infra"
-	"backend/internal/infra/queries"
-	"backend/internal/metrics"
-	repositoryMocks "backend/internal/repository/mocks"
-	"backend/pkg/utils"
 	"github.com/alexedwards/argon2id"
 	"github.com/jackc/pgx/v5"
 	"github.com/oklog/ulid/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"backend/internal/infra"
+	"backend/internal/infra/queries"
+	"backend/internal/metrics"
+	repositoryMocks "backend/internal/repository/mocks"
+	"backend/pkg/utils"
 )
 
 func TestLogin(t *testing.T) {
