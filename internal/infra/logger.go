@@ -19,6 +19,7 @@ func NewLogger(cfg *Config) (*Logger, error) {
 
 	var log *zap.Logger
 	var err error
+
 	if cfg.Debug {
 		log, err = zap.NewDevelopment()
 		if err != nil {
@@ -33,7 +34,6 @@ func NewLogger(cfg *Config) (*Logger, error) {
 
 	l.SugaredLogger = log.Sugar()
 	l.Zap = log
-
 	return &l, nil
 }
 
@@ -45,6 +45,7 @@ func (z *ZapFxLogger) LogEvent(event fxevent.Event) {
 		z.Info("fx on start executing",
 			zap.String("callee", e.FunctionName),
 			zap.String("caller", e.CallerName))
+
 	case *fxevent.OnStartExecuted:
 		if e.Err != nil {
 			z.Error("fx on start failed",
@@ -55,6 +56,7 @@ func (z *ZapFxLogger) LogEvent(event fxevent.Event) {
 				zap.String("callee", e.FunctionName),
 				zap.Duration("runtime", e.Runtime))
 		}
+
 	default:
 		z.Debug("fx event", zap.String("type", fmt.Sprintf("%T", e)))
 	}

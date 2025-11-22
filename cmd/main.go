@@ -5,18 +5,18 @@ import (
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"
 
-	"backend/internal/infra"
-	"backend/internal/repository"
-	userRepo "backend/internal/repository/user"
-	"backend/internal/service/auth"
-	"backend/internal/service/user"
-	"backend/internal/transport/api/handlers"
-	"backend/internal/transport/api/middlewares"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/repository"
+	userRepo "github.com/CringeDrivenDevelopment/webTemplate/internal/repository/user"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/auth"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/user"
+	authV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/auth/v1"
+	userV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/user/v1"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/middlewares"
 )
 
 // @title           Backend API
 // @version         1.0
-
 // @host      localhost:8080
 // @securityDefinitions.apikey Bearer
 // @in header
@@ -38,21 +38,19 @@ func main() {
 
 	fx.New(
 		fx.Supply(logger.Zap, logger, cfg),
-
 		fx.Provide(
 			// REST API
 			infra.NewEcho,
 			middlewares.NewLogger,
-			handlers.NewAuth,
+			authV1.NewAuth,
+			userV1.NewUser,
 
 			// services and infra
-
 			infra.NewPostgresConnection,
 			fx.Annotate(
 				userRepo.New,
 				fx.As(new(repository.UserRepository)),
 			),
-
 			user.NewService,
 			auth.NewService,
 		),
@@ -64,13 +62,12 @@ func main() {
 					println(err)
 				}
 			}(logger.Zap)
+
 			return &fxevent.ZapLogger{Logger: logger.Zap}
 		}),
 
-		fx.Invoke(func(auth *handlers.Auth) {
-			// need each of controllers, to register them
-
-			// no need to call infra, apis and services, they're deps, started automatically
-		}),
+		// need each of controllers, to register them
+		// no need to call infra, apis and services, they're deps, started automatically
+		fx.Invoke(func(auth *authV1.Auth) {}, func(user *userV1.User) {}),
 	).Run()
 }

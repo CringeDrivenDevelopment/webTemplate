@@ -4,12 +4,11 @@ import (
 	"context"
 	"time"
 
+	projectroot "github.com/CringeDrivenDevelopment/webTemplate"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 	"go.uber.org/fx"
-
-	projectroot "backend"
 )
 
 func NewPostgresConnection(lc fx.Lifecycle, logger *Logger, cfg *Config) (*pgxpool.Pool, error) {
@@ -39,27 +38,29 @@ func NewPostgresConnection(lc fx.Lifecycle, logger *Logger, cfg *Config) (*pgxpo
 			// run migrations
 			goose.SetBaseFS(projectroot.EmbedMigrations)
 			goose.SetLogger(&ZapGooseAdapter{zap: logger.Zap})
+
 			if err := goose.SetDialect("postgres"); err != nil {
 				return err
 			}
+
 			db := stdlib.OpenDBFromPool(pool)
+
 			if err := goose.Up(db, "sql/migrations"); err != nil {
 				return err
 			}
+
 			if err := db.Close(); err != nil {
 				return err
 			}
 
 			logger.Info("migrations applied")
-
 			return nil
 		},
+
 		OnStop: func(ctx context.Context) error {
 			pool.Close()
 			cancel()
-
 			logger.Info("db connection closed")
-
 			return nil
 		},
 	})
