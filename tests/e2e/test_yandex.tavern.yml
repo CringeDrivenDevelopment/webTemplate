@@ -1,0 +1,34 @@
+test_name: Проверка Yandex API
+
+marks:
+  - usefixtures:
+      - generate_random_email
+
+stages:
+  - name: "Регистрация нового аккаунта"
+    request:
+      url: "{BASE_URL}/auth/v1/register"
+      method: POST
+      json:
+        email: "{generate_random_email}"
+        password: SuperStrongPassword2000!
+    response:
+      status_code: 200
+      save:
+        json:
+          user_token: token
+
+  - name: "Проверка Yandex API"
+    request:
+      url: "{BASE_URL}/yandex/v1/building"
+      method: POST
+      headers:
+        Authorization: "Bearer {user_token}"
+      json:
+        path: "/tpl-partner/brand-map"
+        params:
+          lat: 55.76882877845294
+          lng: 37.59213967390482
+          countryCode: "RU"
+
+
