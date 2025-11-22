@@ -26,12 +26,29 @@ func NewService(cfg *infra.Config) *Service {
 }
 
 func (s *Service) Scrape(ctx context.Context, lat, lon float64) (dto.CreationAvailabilityResponse, error) {
-	opts := []chromedp.ExecAllocatorOption{
+	opts := append(chromedp.DefaultExecAllocatorOptions[:],
 		chromedp.NoFirstRun,
 		chromedp.NoDefaultBrowserCheck,
-		chromedp.Headless,
-		chromedp.DisableGPU,
-	}
+		// chromedp.Headless,
+		// chromedp.DisableGPU,
+		// Additional stealth options
+		chromedp.Flag("disable-blink-features", "AutomationControlled"),
+		chromedp.Flag("disable-blink-features", "AutomationControlled"),
+		// chromedp.Flag("disable-extensions", true),
+		// chromedp.Flag("disable-plugins", true),
+		// chromedp.Flag("no-sandbox", true),
+		// chromedp.Flag("disable-setuid-sandbox", true),
+		// chromedp.Flag("disable-dev-shm-usage", true),
+		// chromedp.Flag("disable-web-security", false),
+		// chromedp.Flag("allow-running-insecure-content", false),
+		// chromedp.Flag("disable-background-timer-throttling", true),
+		// chromedp.Flag("disable-backgrounding-occluded-windows", true),
+		// chromedp.Flag("disable-renderer-backgrounding", true),
+		// chromedp.Flag("disable-features", "site-per-process,TranslateUI,BlinkGenPropertyTrees"),
+		chromedp.Flag("disable-ipc-flooding-protection", true),
+		chromedp.Flag("enable-automation", false),
+		chromedp.UserAgent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36"),
+	)
 
 	allocCtx, cancel := chromedp.NewExecAllocator(ctx, opts...)
 	defer cancel()
