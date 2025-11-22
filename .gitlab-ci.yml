@@ -123,6 +123,7 @@ deploy:
   script:
     - AUTH_COMMAND="echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password-stdin";
     - ssh $SSH_ADDRESS "$AUTH_COMMAND"
+    - scp otel-collector-config.yaml $SSH_ADDRESS:~/
     - ssh $SSH_ADDRESS "$COMPOSE_BASE pull"
     - ssh $SSH_ADDRESS "$COMPOSE_BASE stop"
     - ssh $SSH_ADDRESS "$COMPOSE_BASE up -d"
