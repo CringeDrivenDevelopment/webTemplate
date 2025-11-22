@@ -100,5 +100,5 @@ formatters:
       sections: # import sort
         - Standard  # std
         - Default   # external dependencies
-        - Prefix(github.com/CringeDrivenDevelopment/webTemplate/)  # Local project imports
+        - Prefix(backend/)  # Local project imports
       no-inline-comments: false  # allow comments after imports

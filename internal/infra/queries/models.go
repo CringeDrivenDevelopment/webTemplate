@@ -4,6 +4,18 @@
 
 package queries
 
+import (
+	"github.com/jackc/pgx/v5/pgtype"
+)
+
+type Report struct {
+	UserID    string
+	ShownAt   pgtype.Date
+	Area      int32
+	Latitude  pgtype.Numeric
+	Longitute pgtype.Numeric
+}
+
 type User struct {
 	ID           string
 	Email        string

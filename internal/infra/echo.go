@@ -60,6 +60,20 @@ func NewEcho(lc fx.Lifecycle, cfg *Config, logger *Logger, loggerWare echo.Middl
 			"*",
 		},
 	}))
+	router.GET("/metrics", func(c echo.Context) error {
+		resp, err := http.Get("http://otel-collector:8889/metrics")
+		if err != nil {
+			logger.Error("failed to fetch metrics from otel-collector", zap.Error(err))
+			return c.String(http.StatusServiceUnavailable, "metrics unavailable")
+		}
+		defer func() {
+			if cerr := resp.Body.Close(); cerr != nil {
+				logger.Error("failed to close response body", zap.Error(cerr))
+			}
+		}()
+
+		return c.Stream(resp.StatusCode, resp.Header.Get("Content-Type"), resp.Body)
+	})
 
 	router.Use(loggerWare)
 

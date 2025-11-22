@@ -3,11 +3,16 @@ package service
 import (
 	"context"
 
+	"backend/internal/infra/queries"
+	"backend/internal/models"
+	"backend/internal/transport/api/dto"
 	"github.com/labstack/echo/v4"
-
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra/queries"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/dto"
 )
+
+type ReportService interface {
+	GetOptimalRent(ctx context.Context, space models.Report) (int, error)
+	GetReport(ctx context.Context, space models.Report) (models.ReportResult, error)
+}
 
 // AuthService defines auth service interface
 type AuthService interface {

@@ -3,7 +3,7 @@ package repository
 import (
 	"context"
 
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra/queries"
+	"backend/internal/infra/queries"
 )
 
 type UserRepository interface {

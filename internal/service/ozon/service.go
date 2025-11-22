@@ -9,12 +9,11 @@ import (
 	"sync"
 	"time"
 
+	"backend/internal/infra"
+	"backend/internal/transport/api/dto"
 	"github.com/chromedp/cdproto/network"
 	"github.com/chromedp/chromedp"
 	"github.com/pkg/errors"
-
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/dto"
 )
 
 type Service struct {

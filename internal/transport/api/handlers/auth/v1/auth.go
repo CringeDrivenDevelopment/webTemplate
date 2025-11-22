@@ -3,14 +3,13 @@ package v1
 import (
 	"net/http"
 
+	"backend/internal/infra"
+	"backend/internal/service"
+	"backend/internal/service/auth"
+	"backend/internal/service/user"
+	"backend/internal/transport/api/dto"
+	"backend/pkg/utils"
 	"github.com/labstack/echo/v4"
-
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/service"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/auth"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/user"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/dto"
-	"github.com/CringeDrivenDevelopment/webTemplate/pkg/utils"
 )
 
 type Auth struct {

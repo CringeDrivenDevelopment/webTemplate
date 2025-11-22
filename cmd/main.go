@@ -1,25 +1,23 @@
 package main
 
 import (
-	"context"
-
+	"backend/internal/clients"
+	"backend/internal/clients/ozon"
+	"backend/internal/clients/wb"
+	"backend/internal/infra"
+	"backend/internal/metrics"
+	"backend/internal/repository"
+	userRepo "backend/internal/repository/user"
+	"backend/internal/service"
+	"backend/internal/service/auth"
+	"backend/internal/service/report"
+	"backend/internal/service/user"
+	"backend/internal/service/yandex"
+	"backend/internal/transport/api/handlers"
+	"backend/internal/transport/api/middlewares"
 	"go.uber.org/fx"
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"
-
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/repository"
-	userRepo "github.com/CringeDrivenDevelopment/webTemplate/internal/repository/user"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/auth"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/ozon"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/user"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/yandex"
-	authV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/auth/v1"
-	ozonV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/ozon/v1"
-	yandexV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/yandex/v1"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/middlewares"
-	metricsLib "github.com/CringeDrivenDevelopment/webTemplate/pkg/metrics"
 )
 
 // @title           Backend API
@@ -29,10 +27,6 @@ import (
 // @name Authorization
 // @description "Type 'Bearer TOKEN' to correctly set the API Key"
 func main() {
-	// TODO: log db requests
-	// TODO: add tracing, logging and metrics
-	ctx := context.Background()
-
 	cfg, err := infra.NewConfig()
 	if err != nil {
 		panic(err)
@@ -43,36 +37,44 @@ func main() {
 		panic(err)
 	}
 
-	err = metricsLib.InitProvider(ctx, cfg.OTLPCollectorEndpoint, cfg.OTLPCollectorInterval)
-	if err != nil {
-		panic(err)
-	}
-	defer func() {
-		if cerr := metricsLib.Shutdown(ctx); cerr != nil {
-			logger.Error("Failed to shutdown metrics provider", zap.Error(cerr))
-		}
-	}()
-
 	fx.New(
 		fx.Supply(logger.Zap, logger, cfg),
 		fx.Provide(
 			// REST API
 			infra.NewEcho,
 			middlewares.NewLogger,
-			authV1.NewAuth,
-			yandexV1.NewYandex,
-			ozonV1.NewOzon,
-
+			handlers.NewAuth,
+			handlers.NewReport,
 			// services and infra
 			infra.NewPostgresConnection,
 			fx.Annotate(
 				userRepo.New,
 				fx.As(new(repository.UserRepository)),
 			),
+			fx.Annotate(
+				wb.NewClient,
+				fx.As(new(clients.WBClient)),
+			),
+			fx.Annotate(
+				ozon.NewClient,
+				fx.As(new(clients.OzonClient)),
+			),
+
+			fx.Annotate(
+				report.NewService,
+				fx.As(new(service.ReportService)),
+			),
+			fx.Annotate(
+				user.NewService,
+				fx.As(new(service.UserService)),
+			),
+			fx.Annotate(
+				auth.NewService,
+				fx.As(new(service.AuthService)),
+			),
 			yandex.NewService,
 			user.NewService,
 			auth.NewService,
-			ozon.NewService,
 		),
 
 		fx.WithLogger(func(log *zap.Logger) fxevent.Logger {
@@ -86,8 +88,18 @@ func main() {
 			return &fxevent.ZapLogger{Logger: logger.Zap}
 		}),
 
+		fx.Invoke(func(auth *handlers.Auth) {
+			// need each of controllers, to register them
+
+			// no need to call infra, apis and services, they're deps, started automatically
+		}),
+		fx.Invoke(func(reports *handlers.Report) {
+			// need each of controllers, to register them
+
+			// no need to call infra, apis and services, they're deps, started automatically
+		}),
 		// need each of controllers, to register them
 		// no need to call infra, apis and services, they're deps, started automatically
-		fx.Invoke(metrics.InitMetrics, func(auth *authV1.Auth) {}, func(yandex *yandexV1.Yandex) {}, func(ozon *ozonV1.Ozon) {}),
+		fx.Invoke(metrics.InitMetrics, func(auth *handlers.Auth) {}, func(yandex *handlers.Report) {}),
 	).Run()
 }

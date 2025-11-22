@@ -1,7 +1,7 @@
 package user
 
 import (
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/repository"
+	"backend/internal/repository"
 )
 
 type Service struct {

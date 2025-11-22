@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra/queries"
-	"github.com/CringeDrivenDevelopment/webTemplate/pkg/utils"
+	"backend/internal/infra/queries"
+	"backend/pkg/utils"
 )
 
 func (ur *UserRepository) Create(ctx context.Context, user queries.User) error {

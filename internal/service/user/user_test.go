@@ -4,13 +4,12 @@ import (
 	"context"
 	"errors"
 
+	"backend/internal/infra/queries"
+	"backend/internal/metrics"
+	"backend/pkg/utils"
 	"github.com/jackc/pgx/v5"
 	"github.com/oklog/ulid/v2"
 	"github.com/stretchr/testify/mock"
-
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra/queries"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
-	"github.com/CringeDrivenDevelopment/webTemplate/pkg/utils"
 )
 
 func (s *ServiceSuite) TestRegister() {

@@ -5,7 +5,7 @@
 package repository
 
 import (
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra/queries"
+	"backend/internal/infra/queries"
 	"context"
 
 	mock "github.com/stretchr/testify/mock"

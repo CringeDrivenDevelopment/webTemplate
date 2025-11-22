@@ -3,12 +3,11 @@ package v1
 import (
 	"net/http"
 
+	"backend/internal/service"
+	"backend/internal/service/auth"
+	"backend/internal/service/ozon"
+	"backend/internal/transport/api/dto"
 	"github.com/labstack/echo/v4"
-
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/service"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/auth"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/ozon"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/dto"
 )
 
 type Ozon struct {

@@ -3,14 +3,15 @@ package utils
 import (
 	"errors"
 
+	"backend/internal/infra"
 	"github.com/jackc/pgx/v5"
 	"github.com/labstack/echo/v4"
 	"go.uber.org/zap"
-
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra"
 )
 
 var (
+	ErrInvalidArea         = errors.New("area could not be less then 1")
+	ErrInvalidRent         = errors.New("rent could not be less then 1")
 	ErrInvalidToken        = errors.New("invalid token")
 	ErrInvalidPassword     = errors.New("invalid password")
 	ErrInvalidUser         = errors.New("invalid user")
@@ -22,6 +23,12 @@ func Convert(functionError error, logger *infra.Logger) error {
 	if errors.Is(functionError, pgx.ErrNoRows) {
 		return echo.ErrNotFound
 	}
+	if errors.Is(functionError, ErrInvalidArea) {
+		return echo.ErrBadRequest
+	}
+	if errors.Is(functionError, ErrInvalidRent) {
+		return echo.ErrBadRequest
+	}
 	if errors.Is(functionError, ErrInvalidToken) {
 		return echo.ErrUnauthorized
 	}
@@ -31,6 +38,8 @@ func Convert(functionError error, logger *infra.Logger) error {
 	if errors.Is(functionError, ErrInvalidPassword) {
 		return echo.ErrUnauthorized
 	}
+	///
+
 	if errors.Is(functionError, ErrInvalidUser) {
 		return echo.ErrUnauthorized
 	}

@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/dto"
+	"backend/internal/transport/api/dto"
 )
 
 type Service struct {

@@ -3,8 +3,8 @@ package auth
 import (
 	"time"
 
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/repository"
+	"backend/internal/infra"
+	"backend/internal/repository"
 )
 
 type Service struct {

@@ -5,8 +5,10 @@
 package service
 
 import (
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra/queries"
+	"backend/internal/infra/queries"
+	"context"
 
+	"github.com/labstack/echo/v4"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -93,6 +95,124 @@ func (_c *MockAuthService_GenerateToken_Call) Return(s string, err error) *MockA
 }
 
 func (_c *MockAuthService_GenerateToken_Call) RunAndReturn(run func(userID string) (string, error)) *MockAuthService_GenerateToken_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetMiddleware provides a mock function for the type MockAuthService
+func (_mock *MockAuthService) GetMiddleware() echo.MiddlewareFunc {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetMiddleware")
+	}
+
+	var r0 echo.MiddlewareFunc
+	if returnFunc, ok := ret.Get(0).(func() echo.MiddlewareFunc); ok {
+		r0 = returnFunc()
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(echo.MiddlewareFunc)
+		}
+	}
+	return r0
+}
+
+// MockAuthService_GetMiddleware_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetMiddleware'
+type MockAuthService_GetMiddleware_Call struct {
+	*mock.Call
+}
+
+// GetMiddleware is a helper method to define mock.On call
+func (_e *MockAuthService_Expecter) GetMiddleware() *MockAuthService_GetMiddleware_Call {
+	return &MockAuthService_GetMiddleware_Call{Call: _e.mock.On("GetMiddleware")}
+}
+
+func (_c *MockAuthService_GetMiddleware_Call) Run(run func()) *MockAuthService_GetMiddleware_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run()
+	})
+	return _c
+}
+
+func (_c *MockAuthService_GetMiddleware_Call) Return(middlewareFunc echo.MiddlewareFunc) *MockAuthService_GetMiddleware_Call {
+	_c.Call.Return(middlewareFunc)
+	return _c
+}
+
+func (_c *MockAuthService_GetMiddleware_Call) RunAndReturn(run func() echo.MiddlewareFunc) *MockAuthService_GetMiddleware_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// Login provides a mock function for the type MockAuthService
+func (_mock *MockAuthService) Login(ctx context.Context, email string, password string) (string, error) {
+	ret := _mock.Called(ctx, email, password)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Login")
+	}
+
+	var r0 string
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) (string, error)); ok {
+		return returnFunc(ctx, email, password)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) string); ok {
+		r0 = returnFunc(ctx, email, password)
+	} else {
+		r0 = ret.Get(0).(string)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
+		r1 = returnFunc(ctx, email, password)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockAuthService_Login_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Login'
+type MockAuthService_Login_Call struct {
+	*mock.Call
+}
+
+// Login is a helper method to define mock.On call
+//   - ctx context.Context
+//   - email string
+//   - password string
+func (_e *MockAuthService_Expecter) Login(ctx interface{}, email interface{}, password interface{}) *MockAuthService_Login_Call {
+	return &MockAuthService_Login_Call{Call: _e.mock.On("Login", ctx, email, password)}
+}
+
+func (_c *MockAuthService_Login_Call) Run(run func(ctx context.Context, email string, password string)) *MockAuthService_Login_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockAuthService_Login_Call) Return(s string, err error) *MockAuthService_Login_Call {
+	_c.Call.Return(s, err)
+	return _c
+}
+
+func (_c *MockAuthService_Login_Call) RunAndReturn(run func(ctx context.Context, email string, password string) (string, error)) *MockAuthService_Login_Call {
 	_c.Call.Return(run)
 	return _c
 }
