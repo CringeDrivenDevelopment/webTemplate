@@ -28,3 +28,7 @@ type UserService interface {
 type YandexService interface {
 	Building(ctx context.Context, data dto.YandexMapBuildingRequest) (dto.YandexMapBuildingResponse, error)
 }
+
+type OzonService interface {
+	Scrape(ctx context.Context, lat, lon float64) (dto.CreationAvailabilityResponse, error)
+}

@@ -119,6 +119,63 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/ozon/scrape": {
+            "get": {
+                "description": "Получить данные по точке на карте Ozon",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ozon"
+                ],
+                "summary": "Scrape Ozon PVZ",
+                "parameters": [
+                    {
+                        "type": "number",
+                        "description": "Latitude",
+                        "name": "lat",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "number",
+                        "description": "Longitude",
+                        "name": "lon",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.CreationAvailabilityResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ApiError"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ApiError"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ApiError"
+                        }
+                    }
+                }
+            }
+        },
         "/api/yandex/v1/building": {
             "post": {
                 "security": [
@@ -199,6 +256,217 @@ const docTemplate = `{
                 "password": {
                     "type": "string",
                     "example": "v3RyH@RdPa$$w0rd"
+                }
+            }
+        },
+        "dto.CreationAvailabilityResponse": {
+            "type": "object",
+            "properties": {
+                "allowed": {
+                    "type": "boolean"
+                },
+                "diffTariffs": {
+                    "type": "object",
+                    "properties": {
+                        "Corporate": {
+                            "type": "object",
+                            "properties": {
+                                "now": {
+                                    "type": "object",
+                                    "properties": {
+                                        "acceptPeriodStart": {
+                                            "type": "string"
+                                        },
+                                        "percent": {
+                                            "type": "number"
+                                        },
+                                        "pointFormat": {
+                                            "type": "string"
+                                        },
+                                        "startAt": {
+                                            "type": "string"
+                                        },
+                                        "upperBound": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "MaxBrand": {
+                            "type": "object",
+                            "properties": {
+                                "now": {
+                                    "type": "object",
+                                    "properties": {
+                                        "acceptPeriodStart": {
+                                            "type": "string"
+                                        },
+                                        "percent": {
+                                            "type": "number"
+                                        },
+                                        "pointFormat": {
+                                            "type": "string"
+                                        },
+                                        "startAt": {
+                                            "type": "string"
+                                        },
+                                        "upperBound": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "flags": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "options": {},
+                            "show": {
+                                "type": "boolean"
+                            },
+                            "type": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "geocode": {
+                    "type": "object",
+                    "properties": {
+                        "cityUuid": {
+                            "type": "string"
+                        },
+                        "clusterId": {
+                            "type": "integer"
+                        },
+                        "countryUuid": {
+                            "type": "string"
+                        },
+                        "fullText": {
+                            "type": "string"
+                        },
+                        "house": {
+                            "type": "string"
+                        },
+                        "isHouse": {
+                            "type": "boolean"
+                        },
+                        "locality": {
+                            "type": "string"
+                        },
+                        "localityUid": {
+                            "type": "string"
+                        },
+                        "point": {
+                            "type": "object",
+                            "properties": {
+                                "lat": {
+                                    "type": "number"
+                                },
+                                "lon": {
+                                    "type": "number"
+                                }
+                            }
+                        },
+                        "regionUuid": {
+                            "type": "string"
+                        },
+                        "street": {
+                            "type": "string"
+                        },
+                        "viewPort": {
+                            "type": "object",
+                            "properties": {
+                                "leftLowerCorner": {
+                                    "type": "object",
+                                    "properties": {
+                                        "lat": {
+                                            "type": "number"
+                                        },
+                                        "lon": {
+                                            "type": "number"
+                                        }
+                                    }
+                                },
+                                "rightUpperCorner": {
+                                    "type": "object",
+                                    "properties": {
+                                        "lat": {
+                                            "type": "number"
+                                        },
+                                        "lon": {
+                                            "type": "number"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "isHomePointZone": {
+                    "type": "boolean"
+                },
+                "nearestPoints": {
+                    "type": "array",
+                    "items": {}
+                },
+                "recId": {
+                    "type": "string"
+                },
+                "tariffPercent": {
+                    "type": "integer"
+                },
+                "tariffs": {
+                    "type": "object",
+                    "properties": {
+                        "mb": {
+                            "type": "object",
+                            "properties": {
+                                "currencySymbol": {
+                                    "type": "string"
+                                },
+                                "flexSupport": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "flexMinGmv": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "for": {
+                                                            "type": "integer"
+                                                        },
+                                                        "minGmv": {
+                                                            "type": "integer"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "support": {
+                                                "type": "integer"
+                                            },
+                                            "totalSupport": {
+                                                "type": "integer"
+                                            }
+                                        }
+                                    }
+                                },
+                                "minGmv": {
+                                    "type": "integer"
+                                },
+                                "support": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    }
                 }
             }
         },

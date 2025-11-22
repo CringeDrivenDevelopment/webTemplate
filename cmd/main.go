@@ -12,9 +12,11 @@ import (
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/repository"
 	userRepo "github.com/CringeDrivenDevelopment/webTemplate/internal/repository/user"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/auth"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/ozon"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/user"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/yandex"
 	authV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/auth/v1"
+	ozonV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/ozon/v1"
 	yandexV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/yandex/v1"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/middlewares"
 	metricsLib "github.com/CringeDrivenDevelopment/webTemplate/pkg/metrics"
@@ -59,6 +61,7 @@ func main() {
 			middlewares.NewLogger,
 			authV1.NewAuth,
 			yandexV1.NewYandex,
+			ozonV1.NewOzon,
 
 			// services and infra
 			infra.NewPostgresConnection,
@@ -69,6 +72,7 @@ func main() {
 			yandex.NewService,
 			user.NewService,
 			auth.NewService,
+			ozon.NewService,
 		),
 
 		fx.WithLogger(func(log *zap.Logger) fxevent.Logger {
@@ -84,6 +88,6 @@ func main() {
 
 		// need each of controllers, to register them
 		// no need to call infra, apis and services, they're deps, started automatically
-		fx.Invoke(metrics.InitMetrics, func(auth *authV1.Auth) {}, func(yandex *yandexV1.Yandex) {}),
+		fx.Invoke(metrics.InitMetrics, func(auth *authV1.Auth) {}, func(yandex *yandexV1.Yandex) {}, func(ozon *ozonV1.Ozon) {}),
 	).Run()
 }

@@ -15,6 +15,142 @@ definitions:
         example: v3RyH@RdPa$$w0rd
         type: string
     type: object
+  dto.CreationAvailabilityResponse:
+    properties:
+      allowed:
+        type: boolean
+      diffTariffs:
+        properties:
+          Corporate:
+            properties:
+              now:
+                properties:
+                  acceptPeriodStart:
+                    type: string
+                  percent:
+                    type: number
+                  pointFormat:
+                    type: string
+                  startAt:
+                    type: string
+                  upperBound:
+                    type: integer
+                type: object
+            type: object
+          MaxBrand:
+            properties:
+              now:
+                properties:
+                  acceptPeriodStart:
+                    type: string
+                  percent:
+                    type: number
+                  pointFormat:
+                    type: string
+                  startAt:
+                    type: string
+                  upperBound:
+                    type: integer
+                type: object
+            type: object
+        type: object
+      flags:
+        items:
+          properties:
+            options: {}
+            show:
+              type: boolean
+            type:
+              type: string
+          type: object
+        type: array
+      geocode:
+        properties:
+          cityUuid:
+            type: string
+          clusterId:
+            type: integer
+          countryUuid:
+            type: string
+          fullText:
+            type: string
+          house:
+            type: string
+          isHouse:
+            type: boolean
+          locality:
+            type: string
+          localityUid:
+            type: string
+          point:
+            properties:
+              lat:
+                type: number
+              lon:
+                type: number
+            type: object
+          regionUuid:
+            type: string
+          street:
+            type: string
+          viewPort:
+            properties:
+              leftLowerCorner:
+                properties:
+                  lat:
+                    type: number
+                  lon:
+                    type: number
+                type: object
+              rightUpperCorner:
+                properties:
+                  lat:
+                    type: number
+                  lon:
+                    type: number
+                type: object
+            type: object
+        type: object
+      isHomePointZone:
+        type: boolean
+      nearestPoints:
+        items: {}
+        type: array
+      recId:
+        type: string
+      tariffPercent:
+        type: integer
+      tariffs:
+        properties:
+          mb:
+            properties:
+              currencySymbol:
+                type: string
+              flexSupport:
+                items:
+                  properties:
+                    flexMinGmv:
+                      items:
+                        properties:
+                          for:
+                            type: integer
+                          minGmv:
+                            type: integer
+                        type: object
+                      type: array
+                    support:
+                      type: integer
+                    totalSupport:
+                      type: integer
+                  type: object
+                type: array
+              minGmv:
+                type: integer
+              support:
+                type: integer
+            type: object
+        type: object
+    type: object
   dto.Token:
     properties:
       token:
@@ -150,6 +286,44 @@ paths:
       summary: Register
       tags:
       - auth
+  /api/v1/ozon/scrape:
+    get:
+      consumes:
+      - application/json
+      description: Получить данные по точке на карте Ozon
+      parameters:
+      - description: Latitude
+        in: query
+        name: lat
+        required: true
+        type: number
+      - description: Longitude
+        in: query
+        name: lon
+        required: true
+        type: number
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.CreationAvailabilityResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ApiError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ApiError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ApiError'
+      summary: Scrape Ozon PVZ
+      tags:
+      - ozon
   /api/yandex/v1/building:
     post:
       consumes:

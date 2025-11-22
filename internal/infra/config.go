@@ -21,6 +21,7 @@ type Config struct {
 	Debug                 bool          `env:"DEBUG" env-default:"false"`
 	OTLPCollectorEndpoint string        `env:"OTLP_COLLECTOR_ENDPOINT" env-default:"otel-collector:4317"`
 	OTLPCollectorInterval time.Duration `env:"OTLP_COLLECTOR_INTERVAL" env-default:"1m"`
+	BrowserlessURL        string        `env:"BROWSERLESS_URL" env-default:"ws://127.0.0.1:3000"`
 }
 
 func NewConfig() (*Config, error) {
