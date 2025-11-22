@@ -9,11 +9,17 @@ import (
 	"github.com/stretchr/testify/mock"
 
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra/queries"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
 	"github.com/CringeDrivenDevelopment/webTemplate/pkg/utils"
 )
 
 func (s *ServiceSuite) TestRegister() {
 	ctx := context.Background()
+
+	err := metrics.InitMetrics()
+	if err != nil {
+		s.Error(err)
+	}
 
 	tests := []struct {
 		name          string

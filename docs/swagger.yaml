@@ -28,14 +28,18 @@ definitions:
         items:
           properties:
             countryCode:
+              example: RU
               type: string
             lat:
+              example: 55.76882877845294
               type: number
             lng:
+              example: 37.59213967390482
               type: number
           type: object
         type: array
       path:
+        example: /tpl-partner/brand-map
         type: string
     type: object
   dto.YandexMapBuildingResponse:
@@ -46,20 +50,27 @@ definitions:
             data:
               properties:
                 address:
+                  example: Россия, Москва, Большая Садовая улица, 5к2
                   type: string
                 city:
+                  example: Москва
                   type: string
                 pointAvailability:
                   properties:
                     additionalPayment:
+                      example: 230000
                       type: integer
                     currency:
+                      example: RUB
                       type: string
                     oneTimePayment:
+                      example: 300000
                       type: integer
                     targetTurnover:
+                      example: 3000000
                       type: integer
                     tariff:
+                      example: LIGHTNING
                       type: string
                   type: object
               type: object
@@ -105,7 +116,7 @@ paths:
       summary: Login
       tags:
       - auth
-  /api/user/v1/register:
+  /api/auth/v1/register:
     post:
       consumes:
       - application/json

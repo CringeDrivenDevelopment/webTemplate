@@ -3,13 +3,13 @@ package user
 import (
 	"context"
 	"errors"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
 
 	"github.com/alexedwards/argon2id"
 	"github.com/jackc/pgx/v5"
 	"github.com/oklog/ulid/v2"
 
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra/queries"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
 	"github.com/CringeDrivenDevelopment/webTemplate/pkg/utils"
 )
 

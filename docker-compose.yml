@@ -2,6 +2,10 @@ volumes:
   database:
 
 services:
+  browserless:
+    image: ghcr.io/browserless/chromium:latest
+    restart: unless-stopped
+
   database:
     image: postgres:18.0-alpine3.22
     env_file:
@@ -23,8 +27,8 @@ services:
     volumes:
       - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml
     ports:
-      - "4317:4317"   # OTLP gRPC receiver
-      - "8889:8889"   # Prometheus exporter (для Sage)
+      - "127.0.0.1:4317:4317"   # OTLP gRPC receiver
+      - "127.0.0.1:8889:8889"   # Prometheus exporter (для Sage)
     restart: unless-stopped
     healthcheck:
       test: [ "CMD", "wget", "--quiet", "--spider", "http://localhost:8888/metrics" ]

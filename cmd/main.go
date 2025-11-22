@@ -2,22 +2,22 @@ package main
 
 import (
 	"context"
-	metrics "github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
-	metricsLib "github.com/CringeDrivenDevelopment/webTemplate/pkg/metrics"
+
 	"go.uber.org/fx"
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"
 
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/repository"
 	userRepo "github.com/CringeDrivenDevelopment/webTemplate/internal/repository/user"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/auth"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/user"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/yandex"
 	authV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/auth/v1"
-	userV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/user/v1"
 	yandexV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/yandex/v1"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/middlewares"
+	metricsLib "github.com/CringeDrivenDevelopment/webTemplate/pkg/metrics"
 )
 
 // @title           Backend API
@@ -42,6 +42,9 @@ func main() {
 	}
 
 	err = metricsLib.InitProvider(ctx, cfg.OTLPCollectorEndpoint, cfg.OTLPCollectorInterval)
+	if err != nil {
+		panic(err)
+	}
 	defer func() {
 		if cerr := metricsLib.Shutdown(ctx); cerr != nil {
 			logger.Error("Failed to shutdown metrics provider", zap.Error(cerr))
@@ -55,11 +58,9 @@ func main() {
 			infra.NewEcho,
 			middlewares.NewLogger,
 			authV1.NewAuth,
-			userV1.NewUser,
 			yandexV1.NewYandex,
 
 			// services and infra
-			metrics.InitMetrics,
 			infra.NewPostgresConnection,
 			fx.Annotate(
 				userRepo.New,
@@ -83,6 +84,6 @@ func main() {
 
 		// need each of controllers, to register them
 		// no need to call infra, apis and services, they're deps, started automatically
-		fx.Invoke(func(auth *authV1.Auth) {}, func(user *userV1.User) {}, func(yandex *yandexV1.Yandex) {}),
+		fx.Invoke(metrics.InitMetrics, func(auth *authV1.Auth) {}, func(yandex *yandexV1.Yandex) {}),
 	).Run()
 }
