@@ -61,7 +61,6 @@ func main() {
 			yandexV1.NewYandex,
 
 			// services and infra
-			metrics.InitMetrics,
 			infra.NewPostgresConnection,
 			fx.Annotate(
 				userRepo.New,
@@ -85,6 +84,6 @@ func main() {
 
 		// need each of controllers, to register them
 		// no need to call infra, apis and services, they're deps, started automatically
-		fx.Invoke(func(auth *authV1.Auth) {}, func(yandex *yandexV1.Yandex) {}),
+		fx.Invoke(metrics.InitMetrics, func(auth *authV1.Auth) {}, func(yandex *yandexV1.Yandex) {}),
 	).Run()
 }
