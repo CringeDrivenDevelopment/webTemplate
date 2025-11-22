@@ -48,5 +48,4 @@ func Convert(functionError error, logger *infra.Logger) error {
 	logger.Error("500 error stacktrace", zap.Error(functionError))
 
 	return echo.ErrInternalServerError
-
 }
