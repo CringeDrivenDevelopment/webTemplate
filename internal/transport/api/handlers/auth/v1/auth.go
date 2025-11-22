@@ -24,7 +24,7 @@ func NewAuth(authService *auth.Service, logger *infra.Logger, router *echo.Echo)
 		logger:      logger,
 	}
 
-	router.POST("/api/login", result.login)
+	router.POST("/api/auth/v1/login", result.login)
 	return result
 }
 

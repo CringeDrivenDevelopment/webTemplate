@@ -9,6 +9,8 @@ import (
 	"github.com/alexedwards/argon2id"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/jackc/pgx/v5"
+	echojwt "github.com/labstack/echo-jwt/v4"
+	"github.com/labstack/echo/v4"
 
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra/queries"
 	"github.com/CringeDrivenDevelopment/webTemplate/pkg/utils"
@@ -90,4 +92,8 @@ func (s *Service) GenerateToken(userID string) (string, error) {
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	return token.SignedString([]byte(s.secret))
+}
+
+func (s *Service) GetMiddleware() echo.MiddlewareFunc {
+	return echojwt.JWT([]byte(s.secret))
 }
