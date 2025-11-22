@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
 	"strings"
 	"time"
 
@@ -15,6 +14,7 @@ import (
 	"github.com/labstack/echo/v4"
 
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra/queries"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
 	"github.com/CringeDrivenDevelopment/webTemplate/pkg/utils"
 )
 

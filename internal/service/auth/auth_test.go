@@ -14,6 +14,7 @@ import (
 
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra/queries"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
 	repositoryMocks "github.com/CringeDrivenDevelopment/webTemplate/internal/repository/mocks"
 	"github.com/CringeDrivenDevelopment/webTemplate/pkg/utils"
 )
@@ -22,6 +23,11 @@ func TestLogin(t *testing.T) {
 	cfg := &infra.Config{JwtSecret: "test-secret"}
 
 	ctx := context.Background()
+
+	err := metrics.InitMetrics()
+	if err != nil {
+		t.Error(err)
+	}
 
 	// Create a test user with hashed password
 	password := "SecurePassword123"
@@ -293,7 +299,7 @@ func TestNewService(t *testing.T) {
 
 	assert.NotNil(t, service)
 	assert.Equal(t, "test-secret", service.secret)
-	assert.Equal(t, time.Hour, service.expires)
+	assert.Equal(t, time.Hour*24, service.expires)
 	assert.NotNil(t, service.repository)
 }
 

@@ -2,11 +2,12 @@ package metrics
 
 import (
 	"context"
+	"time"
+
 	"github.com/go-faster/errors"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc"
 	"go.opentelemetry.io/otel/sdk/metric"
-	"time"
 )
 
 const (

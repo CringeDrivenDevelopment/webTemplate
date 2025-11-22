@@ -11,9 +11,7 @@ const (
 
 var meter = otel.Meter(apiName)
 
-var (
-	Users metric.Int64Counter
-)
+var Users metric.Int64Counter
 
 func InitMetrics() error {
 	var err error

@@ -2,13 +2,13 @@ package main
 
 import (
 	"context"
-	metrics "github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
-	metricsLib "github.com/CringeDrivenDevelopment/webTemplate/pkg/metrics"
+
 	"go.uber.org/fx"
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"
 
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/repository"
 	userRepo "github.com/CringeDrivenDevelopment/webTemplate/internal/repository/user"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/auth"
@@ -17,6 +17,7 @@ import (
 	authV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/auth/v1"
 	yandexV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/yandex/v1"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/middlewares"
+	metricsLib "github.com/CringeDrivenDevelopment/webTemplate/pkg/metrics"
 )
 
 // @title           Backend API
@@ -41,6 +42,9 @@ func main() {
 	}
 
 	err = metricsLib.InitProvider(ctx, cfg.OTLPCollectorEndpoint, cfg.OTLPCollectorInterval)
+	if err != nil {
+		panic(err)
+	}
 	defer func() {
 		if cerr := metricsLib.Shutdown(ctx); cerr != nil {
 			logger.Error("Failed to shutdown metrics provider", zap.Error(cerr))
