@@ -3,9 +3,8 @@ package user
 import (
 	"testing"
 
-	"github.com/stretchr/testify/suite"
-
 	repositoryMocks "backend/internal/repository/mocks"
+	"github.com/stretchr/testify/suite"
 )
 
 type ServiceSuite struct {

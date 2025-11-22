@@ -1,0 +1,26 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+processors:
+  resource:
+    attributes:
+      - key: deployment.environment
+        value: dev
+        action: insert
+  batch:
+    send_batch_size: 1000
+    timeout: 5s
+
+exporters:
+  prometheus:
+    endpoint: "0.0.0.0:8889"
+    namespace: "backend"
+
+service:
+  pipelines:
+    metrics:
+      receivers: [ otlp ]
+      processors: [ batch, resource ]
+      exporters: [ prometheus ]

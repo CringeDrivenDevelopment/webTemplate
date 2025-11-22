@@ -8,26 +8,27 @@ type Report struct {
 	OptimalRent int
 }
 type WB struct {
-	Profit    int
-	Reward    int
-	CanOpen   bool
-	SmallArea bool
-	Turnover  int
-	Score     float64
+	Profit         int
+	Reward         int
+	CanOpen        bool
+	SmallArea      bool
+	Turnover       int
+	Score          float64
+	Recomendations []string
 }
 type Ozon struct {
-	Profit    int
-	Reward    int
-	CanOpen   bool
-	SmallArea bool
-	Turnover  int
-	Score     float64
+	Profit         int
+	Reward         int
+	CanOpen        bool
+	SmallArea      bool
+	Turnover       int
+	Score          float64
+	Recomendations []string
 }
 type ReportResult struct {
-	WBResult       WB
-	OzonResult     Ozon
-	OptimalRent    int
-	Recomendations []string
+	WBResult    WB
+	OzonResult  Ozon
+	OptimalRent int
 }
 type WBResult struct {
 	PointInfoResult
@@ -36,6 +37,20 @@ type WBResult struct {
 	SmallArea  bool
 }
 
+type OzonResult struct {
+	FlexSupport []struct {
+		Support    int
+		FlexMinGmv []struct {
+			For    int
+			MinGmv int
+		}
+		TotalSupport int
+	}
+	Percent    int
+	Turnover   int
+	CannotOpen bool
+	SmallArea  bool
+}
 type PointInfoResult struct {
 	MinArea     int
 	Tariff      float64
@@ -48,4 +63,6 @@ type PointInfoData struct {
 	Report
 	Turnover int
 	Rent     int
+}
+type YandexResult struct {
 }

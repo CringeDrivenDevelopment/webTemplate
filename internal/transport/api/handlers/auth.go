@@ -1,48 +1,40 @@
 package handlers
 
 import (
-	"errors"
-	"fmt"
-	"net/http"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/labstack/echo/v4"
-
 	"backend/internal/infra"
 	"backend/internal/service"
 	"backend/internal/service/auth"
 	"backend/internal/service/user"
 	"backend/internal/transport/api/dto"
 	"backend/pkg/utils"
+	"net/http"
+
+	"github.com/labstack/echo/v4"
 )
 
 type Auth struct {
-	userService service.UserService
-
 	authService service.AuthService
-
-	logger *infra.Logger
+	userService service.UserService
+	logger      *infra.Logger
 }
 
 // NewAuth - создать новый экземпляр обработчика
-
 func NewAuth(userService *user.Service, authService *auth.Service, logger *infra.Logger, router *echo.Echo) *Auth {
 	result := &Auth{
-		userService: userService,
-
 		authService: authService,
-
-		logger: logger,
+		userService: userService,
+		logger:      logger,
 	}
 
-	router.POST("/api/login", result.login)
+	router.POST("/api/auth/v1/login", result.login)
+	router.POST("/api/auth/v1/register", result.register)
 
 	return result
 }
 
 // login godoc
 // @Summary      Login
-// @Description  Войти в аккаунт, также выполняет функцию регистрации
+// @Description  Вход в аккаунт
 // @Tags         auth
 // @Accept       json
 // @Produce      json
@@ -51,64 +43,60 @@ func NewAuth(userService *user.Service, authService *auth.Service, logger *infra
 // @Failure      400  {object}  dto.ApiError
 // @Failure      401  {object}  dto.ApiError
 // @Failure      500  {object}  dto.ApiError
-// @Router       /api/login [post]
+// @Router       /api/auth/v1/login [post]
 func (h *Auth) login(echoCtx echo.Context) error {
 	var data dto.AuthData
-
 	if err := echoCtx.Bind(&data); err != nil {
 		return err
 	}
 
 	ctx := echoCtx.Request().Context()
-
 	h.logger.Info("login: " + data.Email)
 
-	var err error
-
-	var userID string
-
-	appUser, err := h.userService.GetByEmail(ctx, data.Email)
-
+	token, err := h.authService.Login(ctx, data.Email, data.Password)
 	if err != nil {
-		if !errors.Is(err, pgx.ErrNoRows) {
-			h.logger.Warn(fmt.Sprintf("login error: email - %s, error - %s", data.Email, err.Error()))
-
-			return utils.Convert(err, h.logger)
-		}
-
-		userID, err = h.userService.Create(ctx, data.Email, data.Password)
-		if err != nil {
-			h.logger.Warn(fmt.Sprintf("login error: email - %s, error - %s", data.Email, err.Error()))
-
-			return utils.Convert(err, h.logger)
-		}
-
-	} else {
-
-		if err = h.authService.VerifyPassword(appUser, data.Password); err != nil {
-
-			h.logger.Warn(fmt.Sprintf("login error: email - %s, error - %s", data.Email, err.Error()))
-
-			return utils.Convert(err, h.logger)
-
-		}
-
-		userID = appUser.ID
-
-	}
-
-	token, err := h.authService.GenerateToken(userID)
-	if err != nil {
-
-		h.logger.Warn(fmt.Sprintf("login error: email - %s, error - %s", data.Email, err.Error()))
-
 		return utils.Convert(err, h.logger)
-
 	}
 
 	tokenData := dto.Token{
 		Token: token,
 	}
+	return echoCtx.JSON(http.StatusOK, tokenData)
+}
 
+// register godoc
+// @Summary      Register
+// @Description  Регистрация
+// @Tags         auth
+// @Accept       json
+// @Produce      json
+// @Param        body body dto.AuthData  true  "Auth data"
+// @Success      200  {object}  dto.Token
+// @Failure      400  {object}  dto.ApiError
+// @Failure      401  {object}  dto.ApiError
+// @Failure      500  {object}  dto.ApiError
+// @Router       /api/auth/v1/register [post]
+func (h *Auth) register(echoCtx echo.Context) error {
+	var data dto.AuthData
+	if err := echoCtx.Bind(&data); err != nil {
+		return err
+	}
+
+	ctx := echoCtx.Request().Context()
+	h.logger.Info("register: " + data.Email)
+
+	id, err := h.userService.Register(ctx, data.Email, data.Password)
+	if err != nil {
+		return utils.Convert(err, h.logger)
+	}
+
+	token, err := h.authService.GenerateToken(id)
+	if err != nil {
+		return utils.Convert(err, h.logger)
+	}
+
+	tokenData := dto.Token{
+		Token: token,
+	}
 	return echoCtx.JSON(http.StatusOK, tokenData)
 }

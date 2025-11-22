@@ -1,16 +1,20 @@
 package main
 
 import (
-	"backend/internal/service/report"
+	"backend/internal/clients/yandex"
 
 	"go.uber.org/fx"
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"
 
+	"backend/internal/clients"
+	"backend/internal/clients/ozon"
+	"backend/internal/clients/wb"
 	"backend/internal/infra"
 	"backend/internal/repository"
 	userRepo "backend/internal/repository/user"
 	"backend/internal/service/auth"
+	"backend/internal/service/report"
 	"backend/internal/service/user"
 	"backend/internal/transport/api/handlers"
 	"backend/internal/transport/api/middlewares"
@@ -46,7 +50,7 @@ func main() {
 			infra.NewEcho,
 			middlewares.NewLogger,
 			handlers.NewAuth,
-
+			handlers.NewReport,
 			// services and infra
 
 			infra.NewPostgresConnection,
@@ -54,7 +58,18 @@ func main() {
 				userRepo.New,
 				fx.As(new(repository.UserRepository)),
 			),
-
+			fx.Annotate(
+				wb.NewClient,
+				fx.As(new(clients.WBClient)),
+			),
+			fx.Annotate(
+				ozon.NewClient,
+				fx.As(new(clients.OzonClient)),
+			),
+			fx.Annotate(
+				yandex.NewClient,
+				fx.As(new(clients.YandexClient)),
+			),
 			user.NewService,
 			report.NewService,
 			auth.NewService,
