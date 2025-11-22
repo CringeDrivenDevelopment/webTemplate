@@ -9,8 +9,6 @@ import (
 	"backend/internal/infra"
 	"backend/internal/models"
 	"backend/internal/service"
-	"backend/internal/service/report"
-	"backend/internal/service/user"
 	"backend/internal/transport/api/dto"
 	"backend/pkg/utils"
 )
@@ -21,7 +19,7 @@ type Report struct {
 	logger        *infra.Logger
 }
 
-func NewReport(userService *user.Service, reportService *report.Service, logger *infra.Logger, router *echo.Echo) *Report {
+func NewReport(userService service.UserService, reportService service.ReportService, logger *infra.Logger, router *echo.Echo) *Report {
 	result := &Report{
 		userService:   userService,
 		reportService: reportService,
