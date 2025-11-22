@@ -55,13 +55,11 @@ func (h *Report) report(echoCtx echo.Context) error {
 
 	ctx := echoCtx.Request().Context()
 
-	h.logger.Infof("report: %#v", data)
-
 	var err error
 	err = data.Validate()
 	if err != nil {
 
-		h.logger.Warn(fmt.Sprintf("report error: eerror - %s", err.Error()))
+		h.logger.Errorf(fmt.Sprintf("report error: eerror - %s", err.Error()))
 
 		return utils.Convert(err, h.logger)
 
@@ -70,24 +68,30 @@ func (h *Report) report(echoCtx echo.Context) error {
 		Longitute: data.Longitude,
 		Latitude:  data.Latitude,
 		Area:      data.Area,
-		Rent:      data.Rent,
+		//Rent:      data.Rent,
 	})
 	if err != nil {
-
-		h.logger.Warn(fmt.Sprintf("report error: eerror - %s", err.Error()))
-
+		h.logger.Errorf(fmt.Sprintf("report error: error - %s", err.Error()))
 		return utils.Convert(err, h.logger)
 
 	}
 	return echoCtx.JSON(http.StatusOK, dto.Report{
 		WB: dto.WB{
-			Profit:    report.WBResult.Profit,
-			Reward:    report.WBResult.Reward,
-			CanOpen:   report.WBResult.CanOpen,
-			SmallArea: report.WBResult.SmallArea,
-			Score:     report.WBResult.Score,
+			Profit:          report.WBResult.Profit,
+			Reward:          report.WBResult.Reward,
+			CanOpen:         report.WBResult.CanOpen,
+			SmallArea:       report.WBResult.SmallArea,
+			Score:           report.WBResult.Score,
+			Recommendations: report.WBResult.Recomendations,
 		},
-		OptimalRent:     report.OptimalRent,
-		Recommendations: report.Recomendations,
+		Ozon: dto.Ozon{
+			Profit:          report.OzonResult.Profit,
+			Reward:          report.OzonResult.Reward,
+			CanOpen:         report.OzonResult.CanOpen,
+			SmallArea:       report.OzonResult.SmallArea,
+			Score:           report.OzonResult.Score,
+			Recommendations: report.OzonResult.Recomendations,
+		},
+		OptimalRent: report.OptimalRent,
 	})
 }

@@ -1,25 +1,22 @@
 package wb
 
 import (
-	"backend/internal/models"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
-	"time"
+
+	"backend/internal/models"
 )
 
-func (s *Service) GetWBTurnover(ctx context.Context, space models.Report) (int, error) {
-	url := fmt.Sprintf("https://pvz-map-backend.wildberries.ru/api/v1/turnover-predict?point.longitude=%f&point.latitude=%f&area=%d", space.Longitute, space.Latitude, space.Area)
+func (s *Client) GetWBTurnover(space models.Report) (int, error) {
+	url := fmt.Sprintf("%s?point.longitude=%f&point.latitude=%f&area=%d", s.turnoverApi, space.Longitute, space.Latitude, space.Area)
 
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return 0, err
 	}
-	client := &http.Client{
-		Timeout: time.Second * 5,
-	}
-	resp, err := client.Do(req)
+	resp, err := s.client.Do(req)
 	if err != nil {
 		return 0, err
 	}
@@ -41,17 +38,14 @@ func (s *Service) GetWBTurnover(ctx context.Context, space models.Report) (int, 
 	return data.TurnoverYearPrediction[0], nil
 }
 
-func (s *Service) GetWBPointInfo(ctx context.Context, args models.PointInfoData) (models.PointInfoResult, error) {
-	url := fmt.Sprintf("https://pvz-map-backend.wildberries.ru/api/v2/zone/point-info?point.longitude=%f&point.latitude=%f&area=%d&turnover=%d&rent=%d&salary=0&other_expensive=0", args.Longitute, args.Latitude, args.Area, args.Turnover, args.Rent)
+func (s *Client) GetWBPointInfo(args models.PointInfoData) (models.PointInfoResult, error) {
+	url := fmt.Sprintf("%s?point.longitude=%f&point.latitude=%f&area=%d&turnover=%d&rent=%d&salary=0&other_expensive=0", s.pointInfoApi, args.Longitute, args.Latitude, args.Area, args.Turnover, args.Rent)
 
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return models.PointInfoResult{}, err
 	}
-	client := &http.Client{
-		Timeout: time.Second * 5,
-	}
-	resp, err := client.Do(req)
+	resp, err := s.client.Do(req)
 	if err != nil {
 		return models.PointInfoResult{}, err
 	}
@@ -61,7 +55,6 @@ func (s *Service) GetWBPointInfo(ctx context.Context, args models.PointInfoData)
 		}
 	}()
 
-	// Ваша логика обработки ответа...
 	var data PointInfo
 	d, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -85,17 +78,14 @@ func (s *Service) GetWBPointInfo(ctx context.Context, args models.PointInfoData)
 
 }
 
-func (s *Service) GetWBCheckPoint(ctx context.Context, space models.Report) (bool, error) {
-	url := fmt.Sprintf("https://pvz-map-backend.wildberries.ru/api/v2/map/check-point?point.longitude=%f&point.latitude=%f&area=%d", space.Longitute, space.Latitude, space.Area)
+func (s *Client) GetWBCheckPoint(space models.Report) (bool, error) {
+	url := fmt.Sprintf("%s?point.longitude=%f&point.latitude=%f&area=%d", s.checkPointApi, space.Longitute, space.Latitude, space.Area)
 
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return false, err
 	}
-	client := &http.Client{
-		Timeout: time.Second * 5,
-	}
-	resp, err := client.Do(req)
+	resp, err := s.client.Do(req)
 	if err != nil {
 		return false, err
 	}
@@ -117,23 +107,21 @@ func (s *Service) GetWBCheckPoint(ctx context.Context, space models.Report) (boo
 	return data.CanOpen, nil
 
 }
-func (s *Service) GetWBReport(ctx context.Context, space models.Report) (models.WBResult, error) {
+func (s *Client) GetWBReport(space models.Report) (models.WBResult, error) {
 	var err error
-	turnover, err := s.GetWBTurnover(ctx, space)
+	turnover, err := s.GetWBTurnover(space)
 	if err != nil {
 		return models.WBResult{}, err
 	}
-	s.logger.Infof("get %v", turnover)
-	checkPoint, err := s.GetWBCheckPoint(ctx, space)
+	checkPoint, err := s.GetWBCheckPoint(space)
 	if err != nil {
 		return models.WBResult{}, err
 	}
-	s.logger.Infof("get %v", checkPoint)
 	if !checkPoint {
 		return models.WBResult{CannotOpen: true}, nil
 	}
 
-	pointInfo, err := s.GetWBPointInfo(ctx, models.PointInfoData{
+	pointInfo, err := s.GetWBPointInfo(models.PointInfoData{
 		Report:   space,
 		Turnover: turnover,
 		Rent:     space.OptimalRent,
@@ -141,7 +129,6 @@ func (s *Service) GetWBReport(ctx context.Context, space models.Report) (models.
 	if err != nil {
 		return models.WBResult{}, err
 	}
-	s.logger.Infof("get %v", pointInfo)
 	if space.Area < pointInfo.MinArea {
 		return models.WBResult{SmallArea: true}, nil
 	}

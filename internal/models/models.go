@@ -8,26 +8,27 @@ type Report struct {
 	OptimalRent int
 }
 type WB struct {
-	Profit    int
-	Reward    int
-	CanOpen   bool
-	SmallArea bool
-	Turnover  int
-	Score     float64
+	Profit         int
+	Reward         int
+	CanOpen        bool
+	SmallArea      bool
+	Turnover       int
+	Score          float64
+	Recomendations []string
 }
 type Ozon struct {
-	Profit    int
-	Reward    int
-	CanOpen   bool
-	SmallArea bool
-	Turnover  int
-	Score     float64
+	Profit         int
+	Reward         int
+	CanOpen        bool
+	SmallArea      bool
+	Turnover       int
+	Score          float64
+	Recomendations []string
 }
 type ReportResult struct {
-	WBResult       WB
-	OzonResult     Ozon
-	OptimalRent    int
-	Recomendations []string
+	WBResult    WB
+	OzonResult  Ozon
+	OptimalRent int
 }
 type WBResult struct {
 	PointInfoResult
@@ -35,10 +36,17 @@ type WBResult struct {
 	CannotOpen bool
 	SmallArea  bool
 }
-type OzonPointInfo struct {
-}
+
 type OzonResult struct {
-	OzonPointInfo
+	FlexSupport []struct {
+		Support    int
+		FlexMinGmv []struct {
+			For    int
+			MinGmv int
+		}
+		TotalSupport int
+	}
+	Percent    int
 	Turnover   int
 	CannotOpen bool
 	SmallArea  bool

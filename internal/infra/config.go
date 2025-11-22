@@ -21,6 +21,11 @@ type Config struct {
 	JwtSecret string `env:"JWT_SECRET"`
 
 	Debug bool `env:"DEBUG" env-default:"false"`
+
+	WBTurnoverApi   string `env:"WB_TURNOVER_API" env-default:"https://pvz-map-backend.wildberries.ru/api/v1/turnover-predict"`
+	WBCheckPointApi string `env:"WB_CHECKPOINT_API" env-default:"https://pvz-map-backend.wildberries.ru/api/v2/map/check-point"`
+	WBPointInfoApi  string `env:"WB_POINTINFO_API" env-default:"https://pvz-map-backend.wildberries.ru/api/v2/zone/point-info"`
+	OzonPointApi    string `env:"OZON_POINT_API" env-default:"https://pvz-map.ozon.ru/api/task/creation-availability"`
 }
 
 func NewConfig() (*Config, error) {

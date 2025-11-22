@@ -5,6 +5,9 @@ import (
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"
 
+	"backend/internal/clients"
+	"backend/internal/clients/ozon"
+	"backend/internal/clients/wb"
 	"backend/internal/infra"
 	"backend/internal/repository"
 	userRepo "backend/internal/repository/user"
@@ -52,6 +55,14 @@ func main() {
 			fx.Annotate(
 				userRepo.New,
 				fx.As(new(repository.UserRepository)),
+			),
+			fx.Annotate(
+				wb.NewClient,
+				fx.As(new(clients.WBClient)),
+			),
+			fx.Annotate(
+				ozon.NewClient,
+				fx.As(new(clients.OzonClient)),
 			),
 
 			user.NewService,
