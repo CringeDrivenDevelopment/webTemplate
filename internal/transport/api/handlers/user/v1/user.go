@@ -7,6 +7,7 @@ import (
 
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/service"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/auth"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/user"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/dto"
 	"github.com/CringeDrivenDevelopment/webTemplate/pkg/utils"
@@ -14,17 +15,19 @@ import (
 
 type User struct {
 	userService service.UserService
+	authService service.AuthService
 	logger      *infra.Logger
 }
 
 // NewUser - создать новый экземпляр обработчика
-func NewUser(userService *user.Service, logger *infra.Logger, router *echo.Echo) *User {
+func NewUser(userService *user.Service, authService *auth.Service, logger *infra.Logger, router *echo.Echo) *User {
 	result := &User{
 		userService: userService,
+		authService: authService,
 		logger:      logger,
 	}
 
-	router.POST("/api/register", result.register)
+	router.POST("/api/user/v1/register", result.register)
 	return result
 }
 
@@ -49,7 +52,12 @@ func (h *User) register(echoCtx echo.Context) error {
 	ctx := echoCtx.Request().Context()
 	h.logger.Info("register: " + data.Email)
 
-	token, err := h.userService.Register(ctx, data.Email, data.Password)
+	id, err := h.userService.Register(ctx, data.Email, data.Password)
+	if err != nil {
+		return utils.Convert(err, h.logger)
+	}
+
+	token, err := h.authService.GenerateToken(id)
 	if err != nil {
 		return utils.Convert(err, h.logger)
 	}

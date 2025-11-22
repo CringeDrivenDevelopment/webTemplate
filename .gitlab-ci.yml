@@ -53,7 +53,7 @@ build-e2e-push:
     - docker pull ${REGISTRY}/${IMAGE_NAME}:${CACHE_TAG} || true
 
     # Patch docs for PROD url
-    - find ./docs -type f -exec sed -i 's/localhost:8080/team-20-alpha-xi4ivih9.hack.prodcontest.ru/g' {} +
+    - find ./docs -type f -exec sed -i '' 's/localhost:8080/https:\/\/team-20-alpha-xi4ivih9.hack.prodcontest.ru/g' {} +
 
     # Build with inline caching
     - docker build

@@ -22,6 +22,50 @@ definitions:
         example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30
         type: string
     type: object
+  dto.YandexMapBuildingRequest:
+    properties:
+      params:
+        items:
+          properties:
+            countryCode:
+              type: string
+            lat:
+              type: number
+            lng:
+              type: number
+          type: object
+        type: array
+      path:
+        type: string
+    type: object
+  dto.YandexMapBuildingResponse:
+    properties:
+      results:
+        items:
+          properties:
+            data:
+              properties:
+                address:
+                  type: string
+                city:
+                  type: string
+                pointAvailability:
+                  properties:
+                    additionalPayment:
+                      type: integer
+                    currency:
+                      type: string
+                    oneTimePayment:
+                      type: integer
+                    targetTurnover:
+                      type: integer
+                    tariff:
+                      type: string
+                  type: object
+              type: object
+          type: object
+        type: array
+    type: object
 host: localhost:8080
 info:
   contact: {}
@@ -96,6 +140,42 @@ paths:
       summary: Register
       tags:
       - auth
+  /api/yandex/v1/building:
+    post:
+      consumes:
+      - application/json
+      description: Получить данные по точке
+      parameters:
+      - description: Данные по точке
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.YandexMapBuildingRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.YandexMapBuildingResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ApiError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ApiError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ApiError'
+      security:
+      - Bearer: []
+      summary: building
+      tags:
+      - yandex
 securityDefinitions:
   Bearer:
     description: '"Type ''Bearer TOKEN'' to correctly set the API Key"'
