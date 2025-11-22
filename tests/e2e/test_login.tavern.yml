@@ -7,7 +7,7 @@ marks:
 stages:
   - name: "Регистрация нового  аккаунта"
     request:
-      url: "{BASE_URL}/login"
+      url: "{BASE_URL}/user/v1/register"
       method: POST
       json:
         email: "{generate_random_email}"
@@ -17,7 +17,7 @@ stages:
 
   - name: "Аутентификация"
     request:
-      url: "{BASE_URL}/login"
+      url: "{BASE_URL}/auth/v1/login"
       method: POST
       json:
         email: "{generate_random_email}"
@@ -27,7 +27,7 @@ stages:
 
   - name: "Аутентификация с неверным паролем"
     request:
-      url: "{BASE_URL}/login"
+      url: "{BASE_URL}/auth/v1/login"
       method: POST
       json:
         email: "{generate_random_email}"
