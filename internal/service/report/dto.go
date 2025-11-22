@@ -1,7 +1,7 @@
 package report
 
 type TurnoverData struct {
-	TurnoverYearPrediction       []int `json:"turnover_year_prediction`
+	TurnoverYearPrediction       []int `json:"turnover_year_prediction"`
 	PredictionRelativeFirstMonth int   `json:"prediction_relative_first_month"`
 }
 type PointInfo struct {

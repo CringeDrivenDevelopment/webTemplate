@@ -1,10 +1,10 @@
 package service
 
 import (
-	"backend/internal/models"
 	"context"
 
 	"backend/internal/infra/queries"
+	"backend/internal/models"
 )
 
 type ReportService interface {

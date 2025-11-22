@@ -1,12 +1,14 @@
 package report
 
 import (
-	"backend/internal/models"
 	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
+	"time"
+
+	"backend/internal/models"
 )
 
 func (s *Service) GetWBTurnover(ctx context.Context, space models.Report) (int, error) {
@@ -16,11 +18,18 @@ func (s *Service) GetWBTurnover(ctx context.Context, space models.Report) (int, 
 	if err != nil {
 		return 0, err
 	}
-	resp, err := http.DefaultClient.Do(req)
+	client := &http.Client{
+		Timeout: time.Second * 5,
+	}
+	resp, err := client.Do(req)
 	if err != nil {
 		return 0, err
 	}
-	defer resp.Body.Close()
+	defer func() {
+		if err = resp.Body.Close(); err != nil {
+			s.logger.Errorf("failed to close response body: %v", err)
+		}
+	}()
 	var data TurnoverData
 	d, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -41,11 +50,20 @@ func (s *Service) GetWBPointInfo(ctx context.Context, args models.PointInfoData)
 	if err != nil {
 		return models.PointInfoResult{}, err
 	}
-	resp, err := http.DefaultClient.Do(req)
+	client := &http.Client{
+		Timeout: time.Second * 5,
+	}
+	resp, err := client.Do(req)
 	if err != nil {
 		return models.PointInfoResult{}, err
 	}
-	defer resp.Body.Close()
+	defer func() {
+		if err = resp.Body.Close(); err != nil {
+			s.logger.Errorf("failed to close response body: %v", err)
+		}
+	}()
+
+	// Ваша логика обработки ответа...
 	var data PointInfo
 	d, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -76,11 +94,18 @@ func (s *Service) GetWBCheckPoint(ctx context.Context, space models.Report) (boo
 	if err != nil {
 		return false, err
 	}
-	resp, err := http.DefaultClient.Do(req)
+	client := &http.Client{
+		Timeout: time.Second * 5,
+	}
+	resp, err := client.Do(req)
 	if err != nil {
 		return false, err
 	}
-	defer resp.Body.Close()
+	defer func() {
+		if err = resp.Body.Close(); err != nil {
+			s.logger.Errorf("failed to close response body: %v", err)
+		}
+	}()
 	var data CheckPoint
 	d, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -95,6 +120,7 @@ func (s *Service) GetWBCheckPoint(ctx context.Context, space models.Report) (boo
 
 }
 func (s *Service) GetWBReport(ctx context.Context, space models.Report) (models.WBResult, error) {
+	var err error
 	turnover, err := s.GetWBTurnover(ctx, space)
 	if err != nil {
 		return models.WBResult{}, err
@@ -112,6 +138,9 @@ func (s *Service) GetWBReport(ctx context.Context, space models.Report) (models.
 		Turnover: turnover,
 		Rent:     space.OptimalRent,
 	})
+	if err != nil {
+		return models.WBResult{}, err
+	}
 	if space.Area < pointInfo.MinArea {
 		return models.WBResult{SmallArea: true}, nil
 	}
@@ -130,34 +159,36 @@ func (s *Service) GetReport(ctx context.Context, space models.Report) (models.Re
 	if errWB != nil {
 		return models.ReportResult{}, err
 	}
-	//pointInfoOzon, errOzon := s.GetOzonReport(space)
-	//if errOzon != nil {
-	//	return models.ReportResult{}, err
-	//}
+
+	/* pointInfoOzon, errOzon := s.GetOzonReport(space)
+	if errOzon != nil {
+		return models.ReportResult{}, err
+	} */
+
 	resp := models.ReportResult{
 		Recomendations: make([]string, 0),
 	}
 	if pointInfoWB.SubsidySize > 0 {
-		resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("WB дает субсидию в размере %d тысяч рублей в этом районе — повышенная привлекательность"))
+		resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("WB дает субсидию в размере %d тысяч рублей в этом районе — повышенная привлекательность", pointInfoWB.SubsidySize))
 	}
-	//if pointInfoOzon.SubsidySize > 0 {
-	//	resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("Ozon дает субсидию в размере %d тысяч рублей в этом районе — повышенная привлекательность"))
-	//}
+	/* if pointInfoOzon.SubsidySize > 0 {
+		resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("Ozon дает субсидию в размере %d тысяч рублей в этом районе — повышенная привлекательность", pointInfoOzon.SubsidySize))
+	} */
 	if space.Rent/optimalRent*100 > 105 {
 		resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("Стоимость выше рынка на %d — можно торговаться", space.Rent/optimalRent*100-100))
 	}
-	//if pointInfoWB.CannotOpen && !pointInfoOzon.CannotOpen {
-	//	resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("Можно открыть Ozon, но нельзя WB"))
-	//}
-	//if !pointInfoWB.CannotOpen && pointInfoOzon.CannotOpen {
-	//	resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("Можно открыть WB, но нельзя Ozon"))
-	//}
-	//if pointInfoWB.SmallArea && !pointInfoOzon.SmallArea && !pointInfoOzon.CannotOpen{
-	//	resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("Площадь %d м² — подходит для Ozon, но  мала для WB",space.Area))
-	//}
-	//if pointInfoOzon.SmallArea && !pointInfoWB.SmallArea && !pointInfoWB.CannotOpen {
-	//	resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("Площадь %d м² — подходит для WB, но  мала для Ozon",space.Area))
-	//}
+	/* if pointInfoWB.CannotOpen && !pointInfoOzon.CannotOpen {
+		resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("Можно открыть Ozon, но нельзя WB"))
+	}
+	if !pointInfoWB.CannotOpen && pointInfoOzon.CannotOpen {
+		resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("Можно открыть WB, но нельзя Ozon"))
+	}
+	if pointInfoWB.SmallArea && !pointInfoOzon.SmallArea && !pointInfoOzon.CannotOpen{
+		resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("Площадь %d м² — подходит для Ozon, но  мала для WB",space.Area))
+	}
+	if pointInfoOzon.SmallArea && !pointInfoWB.SmallArea && !pointInfoWB.CannotOpen {
+		resp.Recomendations = append(resp.Recomendations, fmt.Sprintf("Площадь %d м² — подходит для WB, но  мала для Ozon",space.Area))
+	} */
 	resp.WBResult = models.WB{
 		Profit:    pointInfoWB.Profit,
 		Reward:    pointInfoWB.Reward,

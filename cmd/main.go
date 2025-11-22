@@ -1,8 +1,6 @@
 package main
 
 import (
-	"backend/internal/service/report"
-
 	"go.uber.org/fx"
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"
@@ -11,6 +9,7 @@ import (
 	"backend/internal/repository"
 	userRepo "backend/internal/repository/user"
 	"backend/internal/service/auth"
+	"backend/internal/service/report"
 	"backend/internal/service/user"
 	"backend/internal/transport/api/handlers"
 	"backend/internal/transport/api/middlewares"
