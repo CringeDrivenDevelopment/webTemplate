@@ -1,10 +1,6 @@
 package auth
 
 import (
-	"backend/internal/infra/queries"
-	"backend/internal/metrics"
-	
-	"backend/pkg/utils"
 	"context"
 	"errors"
 	"net/http"
@@ -16,6 +12,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	echojwt "github.com/labstack/echo-jwt/v4"
 	"github.com/labstack/echo/v4"
+
+	"backend/internal/infra/queries"
+	"backend/internal/metrics"
+	"backend/pkg/utils"
 )
 
 func (s *Service) Login(ctx context.Context, email, password string) (string, error) {

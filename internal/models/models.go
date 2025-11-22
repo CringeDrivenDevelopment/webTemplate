@@ -64,5 +64,4 @@ type PointInfoData struct {
 	Turnover int
 	Rent     int
 }
-type YandexResult struct {
-}
+type YandexResult struct{}

@@ -1,15 +1,16 @@
 package user
 
 import (
-	"backend/internal/infra/queries"
-	"backend/internal/metrics"
-	"backend/pkg/utils"
 	"context"
 	"errors"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/oklog/ulid/v2"
 	"github.com/stretchr/testify/mock"
+
+	"backend/internal/infra/queries"
+	"backend/internal/metrics"
+	"backend/pkg/utils"
 )
 
 func (s *ServiceSuite) TestRegister() {

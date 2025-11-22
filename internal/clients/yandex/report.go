@@ -1,7 +1,6 @@
 package yandex
 
 import (
-	"backend/internal/models"
 	"compress/gzip"
 	"fmt"
 	"io"
@@ -9,10 +8,11 @@ import (
 	"strings"
 
 	"github.com/bytedance/sonic"
+
+	"backend/internal/models"
 )
 
 func (s *Client) Building(data models.Report) (models.YandexResult, error) {
-
 	body := YandexMapBuildingRequest{
 		Params: make([]struct {
 			Lat         float64 `json:"lat" example:"55.76882877845294"`

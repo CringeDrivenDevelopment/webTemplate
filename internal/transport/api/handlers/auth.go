@@ -1,15 +1,14 @@
 package handlers
 
 import (
-	"backend/internal/infra"
-	"backend/internal/service"
-	"backend/internal/service/auth"
-	"backend/internal/service/user"
-	"backend/internal/transport/api/dto"
-	"backend/pkg/utils"
 	"net/http"
 
 	"github.com/labstack/echo/v4"
+
+	"backend/internal/infra"
+	"backend/internal/service"
+	"backend/internal/transport/api/dto"
+	"backend/pkg/utils"
 )
 
 type Auth struct {
@@ -19,7 +18,7 @@ type Auth struct {
 }
 
 // NewAuth - создать новый экземпляр обработчика
-func NewAuth(userService *user.Service, authService *auth.Service, logger *infra.Logger, router *echo.Echo) *Auth {
+func NewAuth(userService service.UserService, authService service.AuthService, logger *infra.Logger, router *echo.Echo) *Auth {
 	result := &Auth{
 		authService: authService,
 		userService: userService,

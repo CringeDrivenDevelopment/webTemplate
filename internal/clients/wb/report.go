@@ -75,7 +75,6 @@ func (s *Client) GetWBPointInfo(args models.PointInfoData) (models.PointInfoResu
 		res.SubsidySize = data.SubsidiesInfo[0].SubsidySize
 	}
 	return res, nil
-
 }
 
 func (s *Client) GetWBCheckPoint(space models.Report) (bool, error) {
@@ -105,8 +104,8 @@ func (s *Client) GetWBCheckPoint(space models.Report) (bool, error) {
 	}
 
 	return data.CanOpen, nil
-
 }
+
 func (s *Client) GetWBReport(space models.Report) (models.WBResult, error) {
 	var err error
 	turnover, err := s.GetWBTurnover(space)
@@ -136,5 +135,4 @@ func (s *Client) GetWBReport(space models.Report) (models.WBResult, error) {
 		PointInfoResult: pointInfo,
 		Turnover:        turnover,
 	}, nil
-
 }

@@ -11,5 +11,4 @@ type WBClient interface {
 type OzonClient interface {
 	GetOzonReport(space models.Report) (models.OzonResult, error)
 }
-type YandexClient interface {
-}
+type YandexClient interface{}

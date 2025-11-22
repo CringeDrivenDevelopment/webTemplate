@@ -79,5 +79,4 @@ func (s *Client) GetOzonReport(space models.Report) (models.OzonResult, error) {
 		}
 	}
 	return res, nil
-
 }

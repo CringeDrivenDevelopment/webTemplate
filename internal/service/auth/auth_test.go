@@ -1,11 +1,6 @@
 package auth
 
 import (
-	"backend/internal/infra"
-	"backend/internal/infra/queries"
-	"backend/internal/metrics"
-	repositoryMocks "backend/internal/repository/mocks"
-	"backend/pkg/utils"
 	"context"
 	"errors"
 	"testing"
@@ -16,6 +11,12 @@ import (
 	"github.com/oklog/ulid/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"backend/internal/infra"
+	"backend/internal/infra/queries"
+	"backend/internal/metrics"
+	repositoryMocks "backend/internal/repository/mocks"
+	"backend/pkg/utils"
 )
 
 func TestLogin(t *testing.T) {

@@ -76,6 +76,7 @@ func (s *Service) GetReport(ctx context.Context, space models.Report) (models.Re
 
 	return resp, nil
 }
+
 func (s *Service) GetOptimalRent(ctx context.Context, space models.Report) (int, error) {
 	return 100, nil
 }

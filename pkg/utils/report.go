@@ -16,7 +16,8 @@ func OzonSupport(pointInfoOzon models.OzonResult) []string {
 		days := slices.MaxFunc(flexSupport.FlexMinGmv, func(a, b struct {
 			For    int
 			MinGmv int
-		}) int {
+		},
+		) int {
 			return cmp.Compare(a.For, b.For)
 		})
 		months := days.For/30 + 1
@@ -42,6 +43,7 @@ func OzonSupport(pointInfoOzon models.OzonResult) []string {
 	}
 	return resp
 }
+
 func WBScore(optimalRent int, pointInfoWB models.WBResult) float64 {
 	var res float64
 	paybackPeriodWB := float64(optimalRent) / float64(pointInfoWB.Profit)
@@ -76,6 +78,7 @@ func WBScore(optimalRent int, pointInfoWB models.WBResult) float64 {
 	}
 	return res
 }
+
 func OzonScore(optimalRent int, pointInfoOzon models.OzonResult) float64 {
 	var res float64
 

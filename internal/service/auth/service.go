@@ -1,9 +1,10 @@
 package auth
 
 import (
+	"time"
+
 	"backend/internal/infra"
 	"backend/internal/repository"
-	"time"
 )
 
 type Service struct {

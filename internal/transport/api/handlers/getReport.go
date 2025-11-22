@@ -68,7 +68,7 @@ func (h *Report) report(echoCtx echo.Context) error {
 		Longitute: data.Longitude,
 		Latitude:  data.Latitude,
 		Area:      data.Area,
-		//Rent:      data.Rent,
+		// Rent:      data.Rent,
 	})
 	if err != nil {
 		h.logger.Errorf(fmt.Sprintf("report error: error - %s", err.Error()))
