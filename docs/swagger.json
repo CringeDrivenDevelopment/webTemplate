@@ -58,7 +58,7 @@
                 }
             }
         },
-        "/api/user/v1/register": {
+        "/api/auth/v1/register": {
             "post": {
                 "description": "Регистрация",
                 "consumes": [
@@ -212,19 +212,23 @@
                         "type": "object",
                         "properties": {
                             "countryCode": {
-                                "type": "string"
+                                "type": "string",
+                                "example": "RU"
                             },
                             "lat": {
-                                "type": "number"
+                                "type": "number",
+                                "example": 55.76882877845294
                             },
                             "lng": {
-                                "type": "number"
+                                "type": "number",
+                                "example": 37.59213967390482
                             }
                         }
                     }
                 },
                 "path": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "/tpl-partner/brand-map"
                 }
             }
         },
@@ -240,28 +244,35 @@
                                 "type": "object",
                                 "properties": {
                                     "address": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "example": "Россия, Москва, Большая Садовая улица, 5к2"
                                     },
                                     "city": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "example": "Москва"
                                     },
                                     "pointAvailability": {
                                         "type": "object",
                                         "properties": {
                                             "additionalPayment": {
-                                                "type": "integer"
+                                                "type": "integer",
+                                                "example": 230000
                                             },
                                             "currency": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "example": "RUB"
                                             },
                                             "oneTimePayment": {
-                                                "type": "integer"
+                                                "type": "integer",
+                                                "example": 300000
                                             },
                                             "targetTurnover": {
-                                                "type": "integer"
+                                                "type": "integer",
+                                                "example": 3000000
                                             },
                                             "tariff": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "example": "LIGHTNING"
                                             }
                                         }
                                     }

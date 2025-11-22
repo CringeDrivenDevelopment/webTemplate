@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"net/http"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
 	"strings"
 	"time"
@@ -97,5 +98,12 @@ func (s *Service) GenerateToken(userID string) (string, error) {
 }
 
 func (s *Service) GetMiddleware() echo.MiddlewareFunc {
-	return echojwt.JWT([]byte(s.secret))
+	return echojwt.WithConfig(echojwt.Config{
+		ErrorHandler: func(c echo.Context, err error) error {
+			// s.logger.Warnf("auth error: %s", err.Error()) // .With(zap.Error(err))
+			return c.JSON(http.StatusUnauthorized, echo.ErrUnauthorized)
+		},
+		SigningKey:    []byte(s.secret),
+		SigningMethod: echojwt.AlgorithmHS256,
+	})
 }

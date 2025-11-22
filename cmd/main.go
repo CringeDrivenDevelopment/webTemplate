@@ -15,7 +15,6 @@ import (
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/user"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/service/yandex"
 	authV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/auth/v1"
-	userV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/user/v1"
 	yandexV1 "github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/handlers/yandex/v1"
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/middlewares"
 )
@@ -55,7 +54,6 @@ func main() {
 			infra.NewEcho,
 			middlewares.NewLogger,
 			authV1.NewAuth,
-			userV1.NewUser,
 			yandexV1.NewYandex,
 
 			// services and infra
@@ -83,6 +81,6 @@ func main() {
 
 		// need each of controllers, to register them
 		// no need to call infra, apis and services, they're deps, started automatically
-		fx.Invoke(func(auth *authV1.Auth) {}, func(user *userV1.User) {}, func(yandex *yandexV1.Yandex) {}),
+		fx.Invoke(func(auth *authV1.Auth) {}, func(yandex *yandexV1.Yandex) {}),
 	).Run()
 }

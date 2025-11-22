@@ -1,6 +1,8 @@
 package v1
 
 import (
+	"net/http"
+
 	"github.com/labstack/echo/v4"
 
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/infra"
@@ -72,5 +74,5 @@ func (h *Yandex) building(echoCtx echo.Context) error {
 		return utils.Convert(err, h.logger)
 	}
 
-	return echoCtx.JSON(200, response)
+	return echoCtx.JSON(http.StatusOK, response)
 }
