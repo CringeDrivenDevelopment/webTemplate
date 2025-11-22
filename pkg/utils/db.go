@@ -3,9 +3,10 @@ package utils
 import (
 	"context"
 
-	"backend/internal/infra/queries"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"backend/internal/infra/queries"
 )
 
 func ExecInTx(ctx context.Context, pool *pgxpool.Pool, action func(tq *queries.Queries) error) error {

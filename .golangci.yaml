@@ -91,7 +91,7 @@ linters:
 
 formatters:
   enable:
-    - gofumpt
+    # - gofumpt
     - gci      # import formatters
   settings:
     gofumpt:

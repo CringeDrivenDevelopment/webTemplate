@@ -7,8 +7,9 @@ import (
 	"net/http"
 	"strings"
 
-	"backend/internal/models"
 	"github.com/bytedance/sonic"
+
+	"backend/internal/models"
 )
 
 func (s *Client) Building(data models.Report) (models.YandexResult, error) {

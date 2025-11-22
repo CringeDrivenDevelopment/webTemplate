@@ -3,20 +3,21 @@ package utils
 import (
 	"errors"
 
-	"backend/internal/infra"
 	"github.com/jackc/pgx/v5"
 	"github.com/labstack/echo/v4"
 	"go.uber.org/zap"
+
+	"backend/internal/infra"
 )
 
 var (
-	ErrInvalidArea         = errors.New("area could not be less then 1")
-	ErrInvalidRent         = errors.New("rent could not be less then 1")
-	ErrInvalidToken        = errors.New("invalid token")
-	ErrInvalidPassword     = errors.New("invalid password")
-	ErrInvalidUser         = errors.New("invalid user")
-	ErrContextUserNotFound = errors.New("user not found in context")
-	ErrEmailAlreadySignup  = errors.New("email already signup")
+	ErrInvalidArea     = errors.New("area could not be less then 1")
+	ErrInvalidRent     = errors.New("rent could not be less then 1")
+	ErrInvalidToken    = errors.New("invalid token")
+	ErrInvalidPassword = errors.New("invalid password")
+	ErrInvalidUser     = errors.New("invalid user")
+	/*ErrContextUserNotFound = errors.New("user not found in context")*/
+	ErrEmailAlreadySignup = errors.New("email already signup")
 )
 
 func Convert(functionError error, logger *infra.Logger) error {

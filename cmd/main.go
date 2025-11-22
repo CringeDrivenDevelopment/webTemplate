@@ -1,23 +1,22 @@
 package main
 
 import (
+	"go.uber.org/fx"
+	"go.uber.org/fx/fxevent"
+	"go.uber.org/zap"
+
 	"backend/internal/clients"
 	"backend/internal/clients/ozon"
 	"backend/internal/clients/wb"
 	"backend/internal/infra"
-	"backend/internal/metrics"
 	"backend/internal/repository"
 	userRepo "backend/internal/repository/user"
 	"backend/internal/service"
 	"backend/internal/service/auth"
 	"backend/internal/service/report"
 	"backend/internal/service/user"
-	"backend/internal/service/yandex"
 	"backend/internal/transport/api/handlers"
 	"backend/internal/transport/api/middlewares"
-	"go.uber.org/fx"
-	"go.uber.org/fx/fxevent"
-	"go.uber.org/zap"
 )
 
 // @title           Backend API
@@ -72,9 +71,6 @@ func main() {
 				auth.NewService,
 				fx.As(new(service.AuthService)),
 			),
-			yandex.NewService,
-			user.NewService,
-			auth.NewService,
 		),
 
 		fx.WithLogger(func(log *zap.Logger) fxevent.Logger {
@@ -98,8 +94,5 @@ func main() {
 
 			// no need to call infra, apis and services, they're deps, started automatically
 		}),
-		// need each of controllers, to register them
-		// no need to call infra, apis and services, they're deps, started automatically
-		fx.Invoke(metrics.InitMetrics, func(auth *handlers.Auth) {}, func(yandex *handlers.Report) {}),
 	).Run()
 }
