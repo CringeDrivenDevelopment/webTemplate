@@ -3,6 +3,7 @@ package infra
 import (
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/ilyakaznacheev/cleanenv"
 )
@@ -10,14 +11,16 @@ import (
 type Config struct {
 	// DbUrl - Postgres Database connection string
 	// Example - "postgres://username:password@localhost:5432/database_name"
-	DbUrl      string
-	DbHost     string `env:"POSTGRES_HOST" env-default:"localhost"`
-	DbPort     string `env:"POSTGRES_PORT" env-default:"5432"`
-	DbPassword string `env:"POSTGRES_PASSWORD" env-default:"password"`
-	DbUser     string `env:"POSTGRES_USER" env-default:"postgres"`
-	DbName     string `env:"POSTGRES_DB" env-default:"backend"`
-	JwtSecret  string `env:"JWT_SECRET"`
-	Debug      bool   `env:"DEBUG" env-default:"false"`
+	DbUrl                 string
+	DbHost                string        `env:"POSTGRES_HOST" env-default:"localhost"`
+	DbPort                string        `env:"POSTGRES_PORT" env-default:"5432"`
+	DbPassword            string        `env:"POSTGRES_PASSWORD" env-default:"password"`
+	DbUser                string        `env:"POSTGRES_USER" env-default:"postgres"`
+	DbName                string        `env:"POSTGRES_DB" env-default:"backend"`
+	JwtSecret             string        `env:"JWT_SECRET"`
+	Debug                 bool          `env:"DEBUG" env-default:"false"`
+	OTLPCollectorEndpoint string        `env:"OTLP_COLLECTOR_ENDPOINT" env-default:"otel-collector:4317"`
+	OTLPCollectorInterval time.Duration `env:"OTLP_COLLECTOR_INTERVAL" env-default:"1m"`
 }
 
 func NewConfig() (*Config, error) {

@@ -17,7 +17,7 @@ type Service struct {
 func NewService(cfg *infra.Config, userRepository repository.UserRepository) *Service {
 	return &Service{
 		secret:     cfg.JwtSecret,
-		expires:    time.Hour,
+		expires:    time.Hour * 24,
 		repository: userRepository,
 	}
 }

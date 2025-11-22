@@ -16,6 +16,23 @@ services:
       - database:/var/lib/postgresql
     restart: unless-stopped
 
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: otel-collector
+    command: [ "--config=/etc/otel-collector-config.yaml" ]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml
+    ports:
+      - "4317:4317"   # OTLP gRPC receiver
+      - "8889:8889"   # Prometheus exporter (для Sage)
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "wget", "--quiet", "--spider", "http://localhost:8888/metrics" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+      
   backend:
     image: registry.gitlab.prodcontest.com:443/team-20/backend:main
     env_file:
@@ -25,6 +42,8 @@ services:
     depends_on:
       database:
         condition: service_healthy
+      otel-collector:
+        condition: service_started
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:8080/api/ping" ]
       interval: 5s

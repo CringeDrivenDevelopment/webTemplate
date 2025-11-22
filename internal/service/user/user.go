@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 	"errors"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
 
 	"github.com/alexedwards/argon2id"
 	"github.com/jackc/pgx/v5"
@@ -34,6 +35,7 @@ func (s *Service) Register(ctx context.Context, email, password string) (string,
 		return "", err
 	}
 
+	metrics.Users.Add(ctx, 1)
 	return id, nil
 }
 
