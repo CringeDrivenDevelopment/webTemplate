@@ -3,39 +3,25 @@ package yandex
 import (
 	"context"
 	"net/http"
+	"time"
 
 	"github.com/CringeDrivenDevelopment/webTemplate/internal/transport/api/dto"
 )
 
 type Service struct {
 	httpClient *http.Client
+	sk         string
+	cookie     string
 }
 
 func NewService() *Service {
 	return &Service{
-		httpClient: &http.Client{},
+		httpClient: &http.Client{
+			Timeout: 10 * time.Second,
+		},
+		sk:     "sa9a1bd17db4344578e0d64fd0e1b5a82",
+		cookie: "skid=6306990961763803409",
 	}
-}
-
-func (s *Service) Map(ctx context.Context, data dto.YandexMapRequest) (dto.YandexMapResponse, error) {
-	bodyString, err := s.marshal(data)
-	if err != nil {
-		return dto.YandexMapResponse{}, err
-	}
-
-	var resp dto.YandexMapResponse
-
-	if err := s.execute(
-		ctx,
-		bodyString,
-		"https://logistics.market.yandex.ru/api/resolve/?r=tpl/partner/getTplPartnerRecommendedBuildings:getTplPartnerRecommendedBuildings",
-		http.MethodPost,
-		resp,
-	); err != nil {
-		return dto.YandexMapResponse{}, err
-	}
-
-	return resp, nil
 }
 
 func (s *Service) Building(ctx context.Context, data dto.YandexMapBuildingRequest) (dto.YandexMapBuildingResponse, error) {
@@ -51,7 +37,7 @@ func (s *Service) Building(ctx context.Context, data dto.YandexMapBuildingReques
 		bodyString,
 		"https://logistics.market.yandex.ru/api/resolve/?r=tpl%2Fpartner%2FgetTplPartnerPointAvailability%3AgetTplPartnerPointAvailability",
 		http.MethodPost,
-		resp,
+		&resp, // <<--- pass pointer so unmarshal populates it
 	); err != nil {
 		return dto.YandexMapBuildingResponse{}, err
 	}

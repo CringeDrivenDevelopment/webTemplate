@@ -3,6 +3,7 @@ package yandex
 import (
 	"compress/gzip"
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -11,43 +12,26 @@ import (
 )
 
 func (s *Service) marshal(val interface{}) (string, error) {
-	bytes, err := sonic.Marshal(val)
+	b, err := sonic.Marshal(val)
 	if err != nil {
 		return "", err
 	}
-
-	return string(bytes), nil
+	return string(b), nil
 }
 
-func (s *Service) unmarshal(body io.ReadCloser, val interface{}) error {
-	gzReader, err := gzip.NewReader(body)
-	if err != nil {
-		return err
-	}
-
-	bytes, err := io.ReadAll(gzReader)
-	if err != nil {
-		return err
-	}
-
-	if err := sonic.Unmarshal(bytes, &val); err != nil {
-		return err
-	}
-
-	if err := gzReader.Close(); err != nil {
-		return err
-	}
-
-	return nil
-}
-
+// execute sends the request and unmarshals response into val (val must be a pointer).
 func (s *Service) execute(ctx context.Context, body, path, method string, val interface{}) error {
 	req, err := http.NewRequestWithContext(ctx, method, path, strings.NewReader(body))
 	if err != nil {
 		return err
 	}
 
-	req.Header.Set("Accept", "*/*")
+	// Basic headers (mirror what worked for curl)
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Content-Type", "application/json")
+	// If you remove/omit Accept-Encoding, Go may handle gzip automatically.
+	// We're explicitly supporting gzip below if the server sets it.
+	req.Header.Set("Accept-Encoding", "gzip, deflate, br, zstd")
 	req.Header.Set("Accept-Language", "en-US,en;q=0.9")
 	req.Header.Set("Connection", "keep-alive")
 	req.Header.Set("Origin", "https://logistics.market.yandex.ru")
@@ -60,15 +44,51 @@ func (s *Service) execute(ctx context.Context, body, path, method string, val in
 	req.Header.Set("sec-ch-ua", "\"Chromium\";v=\"141\", \"Not?A_Brand\";v=\"8\"")
 	req.Header.Set("sec-ch-ua-mobile", "?0")
 	req.Header.Set("sec-ch-ua-platform", "\"macOS\"")
-	req.Header.Set("sk", "s92edcacbe372b56526a317a6fcebad7e") // TODO: CHANGE
-	req.Header.Set("Cookie", "bh=EiciQ2hyb21pdW0iO3Y9IjE0MSIsICJOb3Q/QV9CcmFuZCI7dj0iOCIqAj8wOgcibWFjT1MiYJKthskGaiHcytG2Abvxn6sE+taGzAjS0e3rA/y5r/8H3/33swvzgQI=; _yasc=zB8UBo3WATByTX0FdRHTJT/rcoMdSz9xuyIPhoYeA2lBx35ZASV+6bGnfN5Em0Y4GA==; i=XU+TSDbV4Sy4DIQ1PWXKmvkRzw3VKRahGcQ5lObC7Z6RzxPpFHTXjVGSI1hTX9yNLlyiHQY0+8DdmYqToF55gW5y7EU=; yandexuid=2036675761763808914; yashr=97201531763808914; skid=2087704621763808915; visits=1763808915-1763808915-1763808915; pi_exp=pi_user; yp=1764413716.szm.2:1710x1112:1053x1004")
+
+	// sk and cookie passed from NewService, do not include prefix "Cookie:" in value
+	if s.sk != "" {
+		req.Header.Set("sk", s.sk)
+	}
+	if s.cookie != "" {
+		req.Header.Set("Cookie", s.cookie)
+	}
 
 	resp, err := s.httpClient.Do(req)
 	if err != nil {
 		return err
 	}
 
-	if err := s.unmarshal(resp.Body, val); err != nil {
+	// helpful for debugging non-200 responses
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		b, err := io.ReadAll(resp.Body)
+		if err != nil {
+			return err
+		}
+		return fmt.Errorf("unexpected status %d: %s", resp.StatusCode, string(b))
+	}
+
+	// read body bytes (support gzip if server sent it)
+	var reader = resp.Body
+	enc := strings.ToLower(resp.Header.Get("Content-Encoding"))
+	if enc == "gzip" {
+		gz, err := gzip.NewReader(resp.Body)
+		if err != nil {
+			return fmt.Errorf("failed to create gzip reader: %w", err)
+		}
+		reader = gz
+	}
+
+	bytes, err := io.ReadAll(reader)
+	if err != nil {
+		return fmt.Errorf("read body: %w", err)
+	}
+
+	// sonic.Unmarshal expects a pointer to concrete value (val should already be pointer)
+	if err := sonic.Unmarshal(bytes, val); err != nil {
+		return fmt.Errorf("unmarshal response: %w", err)
+	}
+
+	if err := reader.Close(); err != nil {
 		return err
 	}
 
