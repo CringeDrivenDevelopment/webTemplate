@@ -17,7 +17,17 @@ variables:
 codegen-test-lint:
   stage: codegen-test-lint
   image: golang:1.25.4
+  cache:
+    key:
+      files:
+        - go.mod
+        - go.sum
+    paths:
+      - .cache/go-build
+      - .cache/go-mod
   before_script:
+    - export GOPATH="$CI_PROJECT_DIR/.cache/go-mod"
+    - export GOCACHE="$CI_PROJECT_DIR/.cache/go-build"
     - curl -sL https://taskfile.dev/install.sh | sh
     - ./bin/task --version
     - mv ./bin/task /usr/local/bin/

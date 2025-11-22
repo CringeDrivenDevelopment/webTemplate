@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+
 	"go.uber.org/fx"
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"
@@ -9,6 +11,7 @@ import (
 	"backend/internal/clients/ozon"
 	"backend/internal/clients/wb"
 	"backend/internal/infra"
+	"backend/internal/metrics"
 	"backend/internal/repository"
 	userRepo "backend/internal/repository/user"
 	"backend/internal/service"
@@ -17,6 +20,7 @@ import (
 	"backend/internal/service/user"
 	"backend/internal/transport/api/handlers"
 	"backend/internal/transport/api/middlewares"
+	metricsLib "backend/pkg/metrics"
 )
 
 // @title           Backend API
@@ -26,12 +30,19 @@ import (
 // @name Authorization
 // @description "Type 'Bearer TOKEN' to correctly set the API Key"
 func main() {
+	ctx := context.Background()
+
 	cfg, err := infra.NewConfig()
 	if err != nil {
 		panic(err)
 	}
 
 	logger, err := infra.NewLogger(cfg)
+	if err != nil {
+		panic(err)
+	}
+
+	err = metricsLib.InitProvider(ctx, cfg.OTLPCollectorEndpoint, cfg.OTLPCollectorInterval)
 	if err != nil {
 		panic(err)
 	}
@@ -84,6 +95,7 @@ func main() {
 			return &fxevent.ZapLogger{Logger: logger.Zap}
 		}),
 
+		fx.Invoke(metrics.InitMetrics),
 		fx.Invoke(func(auth *handlers.Auth) {
 			// need each of controllers, to register them
 
