@@ -1,6 +1,9 @@
 package main
 
 import (
+	"context"
+	metrics "github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
+	metricsLib "github.com/CringeDrivenDevelopment/webTemplate/pkg/metrics"
 	"go.uber.org/fx"
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"
@@ -25,6 +28,7 @@ import (
 func main() {
 	// TODO: log db requests
 	// TODO: add tracing, logging and metrics
+	ctx := context.Background()
 
 	cfg, err := infra.NewConfig()
 	if err != nil {
@@ -36,6 +40,13 @@ func main() {
 		panic(err)
 	}
 
+	err = metricsLib.InitProvider(ctx, cfg.OTLPCollectorEndpoint, cfg.OTLPCollectorInterval)
+	defer func() {
+		if cerr := metricsLib.Shutdown(ctx); cerr != nil {
+			logger.Error("Failed to shutdown metrics provider", zap.Error(cerr))
+		}
+	}()
+
 	fx.New(
 		fx.Supply(logger.Zap, logger, cfg),
 		fx.Provide(
@@ -46,6 +57,7 @@ func main() {
 			userV1.NewUser,
 
 			// services and infra
+			metrics.InitMetrics,
 			infra.NewPostgresConnection,
 			fx.Annotate(
 				userRepo.New,

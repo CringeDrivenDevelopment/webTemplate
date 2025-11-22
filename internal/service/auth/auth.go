@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"github.com/CringeDrivenDevelopment/webTemplate/internal/metrics"
 	"strings"
 	"time"
 
@@ -33,6 +34,7 @@ func (s *Service) Login(ctx context.Context, email, password string) (string, er
 		return "", err
 	}
 
+	metrics.Users.Add(ctx, 1)
 	return token, nil
 }
 
