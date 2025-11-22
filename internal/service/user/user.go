@@ -16,7 +16,6 @@ func (s *Service) Register(ctx context.Context, email, password string) (string,
 	if _, err := s.repository.GetUserByEmail(ctx, email); err == nil {
 		return "", utils.ErrEmailAlreadySignup
 	} else if !errors.Is(err, pgx.ErrNoRows) {
-		// Some other error occurred
 		return "", err
 	}
 

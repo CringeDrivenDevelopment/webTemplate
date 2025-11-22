@@ -28,10 +28,12 @@ codegen-test-lint:
     - task lint
     - task test
   rules:
-    - changes:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      changes:
         - "**/*"
       when: on_success
-    - changes:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      changes:
         - "compose.yml"
         - "README.md"
       when: never
@@ -51,24 +53,28 @@ build-e2e-push:
     # Try to pull previous image for cache (ignore errors if it doesn't exist)
     - docker pull ${REGISTRY}/${IMAGE_NAME}:${CACHE_TAG} || true
 
-    # Build with inline caching
+    # Build with inline caching and tag with latest for main branch
     - docker build
       --cache-from ${REGISTRY}/${IMAGE_NAME}:${CACHE_TAG}
       --cache-to type=inline
       -t ${REGISTRY}/${IMAGE_NAME}:${TAG}
       -t ${REGISTRY}/${IMAGE_NAME}:${CACHE_TAG}
+      -t ${REGISTRY}/${IMAGE_NAME}:latest
       .
 
     # Run e2e tests
     - cd tests/e2e && ./run.sh
 
-    # Push image if tests were completed
+    # Push images if tests were completed
     - docker push ${REGISTRY}/${IMAGE_NAME}:${TAG}
+    - docker push ${REGISTRY}/${IMAGE_NAME}:latest
   rules:
-    - changes:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      changes:
         - "**/*"
       when: on_success
-    - changes:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      changes:
         - "compose.yml"
         - "README.md"
       when: never
