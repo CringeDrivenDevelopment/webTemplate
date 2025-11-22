@@ -68,7 +68,7 @@ func (s *Service) execute(ctx context.Context, body, path, method string, val in
 	}
 
 	// read body bytes (support gzip if server sent it)
-	var reader = resp.Body
+	reader := resp.Body
 	enc := strings.ToLower(resp.Header.Get("Content-Encoding"))
 	if enc == "gzip" {
 		gz, err := gzip.NewReader(resp.Body)
