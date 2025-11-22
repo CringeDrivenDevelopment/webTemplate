@@ -28,7 +28,7 @@ type Config struct {
 	WBPointInfoApi  string `env:"WB_POINTINFO_API" env-default:"https://pvz-map-backend.wildberries.ru/api/v2/zone/point-info"`
 	OzonPointApi    string `env:"OZON_POINT_API" env-default:"https://pvz-map.ozon.ru/api/task/creation-availability"`
 
-	OTLPCollectorEndpoint string        `env:"OTLP_COLLECTOR_ENDPOINT" env-default:"otlp-collector:4317"`
+	OTLPCollectorEndpoint string        `env:"OTLP_COLLECTOR_ENDPOINT" env-default:"otel-collector:4317"`
 	OTLPCollectorInterval time.Duration `env:"OTLP_COLLECTOR_INTERVAL" env-default:"1m"`
 	BrowserlessURL        string        `env:"BROWSERLESS_URL" env-default:"localhost:3000"`
 }
