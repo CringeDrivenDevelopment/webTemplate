@@ -15,9 +15,9 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/api/login": {
+        "/api/auth/v1/login": {
             "post": {
-                "description": "Войти в аккаунт, также выполняет функцию регистрации",
+                "description": "Вход в аккаунт",
                 "consumes": [
                     "application/json"
                 ],
@@ -66,6 +66,116 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/api/auth/v1/register": {
+            "post": {
+                "description": "Регистрация",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Register",
+                "parameters": [
+                    {
+                        "description": "Auth data",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.AuthData"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.Token"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ApiError"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ApiError"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ApiError"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/report": {
+            "post": {
+                "description": "Получить отчет о помещении",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Report",
+                "parameters": [
+                    {
+                        "description": "Report data",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.ReportData"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.Report"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ApiError"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ApiError"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ApiError"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ApiError"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -93,6 +203,64 @@ const docTemplate = `{
                 }
             }
         },
+        "dto.Ozon": {
+            "type": "object",
+            "properties": {
+                "canOpen": {
+                    "type": "boolean"
+                },
+                "profit": {
+                    "type": "integer"
+                },
+                "recommendations": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "reward": {
+                    "type": "integer"
+                },
+                "score": {
+                    "type": "number",
+                    "format": "float64"
+                },
+                "smallArea": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "dto.Report": {
+            "type": "object",
+            "properties": {
+                "optimalRent": {
+                    "type": "integer"
+                },
+                "ozon": {
+                    "$ref": "#/definitions/dto.Ozon"
+                },
+                "wb": {
+                    "$ref": "#/definitions/dto.WB"
+                }
+            }
+        },
+        "dto.ReportData": {
+            "type": "object",
+            "properties": {
+                "area": {
+                    "type": "integer",
+                    "example": 70
+                },
+                "latitude": {
+                    "type": "number",
+                    "example": 55.774102
+                },
+                "longitude": {
+                    "type": "number",
+                    "example": 37.576834
+                }
+            }
+        },
         "dto.Token": {
             "type": "object",
             "properties": {
@@ -100,6 +268,33 @@ const docTemplate = `{
                     "description": "Token string itself",
                     "type": "string",
                     "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30"
+                }
+            }
+        },
+        "dto.WB": {
+            "type": "object",
+            "properties": {
+                "canOpen": {
+                    "type": "boolean"
+                },
+                "profit": {
+                    "type": "integer"
+                },
+                "recommendations": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "reward": {
+                    "type": "integer"
+                },
+                "score": {
+                    "type": "number",
+                    "format": "float64"
+                },
+                "smallArea": {
+                    "type": "boolean"
                 }
             }
         }

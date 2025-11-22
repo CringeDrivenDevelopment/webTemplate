@@ -8,7 +8,6 @@ import (
 	"backend/internal/infra/queries"
 	"context"
 
-	"github.com/labstack/echo/v4"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -95,52 +94,6 @@ func (_c *MockAuthService_GenerateToken_Call) Return(s string, err error) *MockA
 }
 
 func (_c *MockAuthService_GenerateToken_Call) RunAndReturn(run func(userID string) (string, error)) *MockAuthService_GenerateToken_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// GetMiddleware provides a mock function for the type MockAuthService
-func (_mock *MockAuthService) GetMiddleware() echo.MiddlewareFunc {
-	ret := _mock.Called()
-
-	if len(ret) == 0 {
-		panic("no return value specified for GetMiddleware")
-	}
-
-	var r0 echo.MiddlewareFunc
-	if returnFunc, ok := ret.Get(0).(func() echo.MiddlewareFunc); ok {
-		r0 = returnFunc()
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(echo.MiddlewareFunc)
-		}
-	}
-	return r0
-}
-
-// MockAuthService_GetMiddleware_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetMiddleware'
-type MockAuthService_GetMiddleware_Call struct {
-	*mock.Call
-}
-
-// GetMiddleware is a helper method to define mock.On call
-func (_e *MockAuthService_Expecter) GetMiddleware() *MockAuthService_GetMiddleware_Call {
-	return &MockAuthService_GetMiddleware_Call{Call: _e.mock.On("GetMiddleware")}
-}
-
-func (_c *MockAuthService_GetMiddleware_Call) Run(run func()) *MockAuthService_GetMiddleware_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		run()
-	})
-	return _c
-}
-
-func (_c *MockAuthService_GetMiddleware_Call) Return(middlewareFunc echo.MiddlewareFunc) *MockAuthService_GetMiddleware_Call {
-	_c.Call.Return(middlewareFunc)
-	return _c
-}
-
-func (_c *MockAuthService_GetMiddleware_Call) RunAndReturn(run func() echo.MiddlewareFunc) *MockAuthService_GetMiddleware_Call {
 	_c.Call.Return(run)
 	return _c
 }
