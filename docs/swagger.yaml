@@ -15,72 +15,12 @@ definitions:
         example: v3RyH@RdPa$$w0rd
         type: string
     type: object
-  dto.Ozon:
-    properties:
-      canOpen:
-        type: boolean
-      profit:
-        type: integer
-      recommendations:
-        items:
-          type: string
-        type: array
-      reward:
-        type: integer
-      score:
-        format: float64
-        type: number
-      smallArea:
-        type: boolean
-    type: object
-  dto.Report:
-    properties:
-      optimalRent:
-        type: integer
-      ozon:
-        $ref: '#/definitions/dto.Ozon'
-      wb:
-        $ref: '#/definitions/dto.WB'
-    type: object
-  dto.ReportData:
-    properties:
-      area:
-        example: 70
-        type: integer
-      latitude:
-        example: 55.774102
-        type: number
-      longitude:
-        example: 37.576834
-        type: number
-      rent:
-        example: 40
-        type: integer
-    type: object
   dto.Token:
     properties:
       token:
         description: Token string itself
         example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30
         type: string
-    type: object
-  dto.WB:
-    properties:
-      canOpen:
-        type: boolean
-      profit:
-        type: integer
-      recommendations:
-        items:
-          type: string
-        type: array
-      reward:
-        type: integer
-      score:
-        format: float64
-        type: number
-      smallArea:
-        type: boolean
     type: object
 host: localhost:8080
 info:
@@ -122,44 +62,6 @@ paths:
       summary: Login
       tags:
       - auth
-  /api/report:
-    post:
-      consumes:
-      - application/json
-      description: Получить отчет о помещении
-      parameters:
-      - description: Report data
-        in: body
-        name: body
-        required: true
-        schema:
-          $ref: '#/definitions/dto.ReportData'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/dto.Report'
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/dto.ApiError'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/dto.ApiError'
-        "422":
-          description: Unprocessable Entity
-          schema:
-            $ref: '#/definitions/dto.ApiError'
-        "500":
-          description: Internal Server Error
-          schema:
-            $ref: '#/definitions/dto.ApiError'
-      summary: Report
-      tags:
-      - report
 securityDefinitions:
   Bearer:
     description: '"Type ''Bearer TOKEN'' to correctly set the API Key"'
