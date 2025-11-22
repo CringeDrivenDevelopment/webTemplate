@@ -36,7 +36,7 @@ func NewReport(userService *user.Service, reportService *report.Service, logger 
 // report godoc
 // @Summary      Report
 // @Description  Получить отчет о помещении
-// @Tags         auth
+// @Tags         report
 // @Accept       json
 // @Produce      json
 // @Param        body body dto.ReportData  true  "Report data"

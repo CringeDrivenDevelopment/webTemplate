@@ -29,6 +29,7 @@ go.work
 *.env
 .DS_Store
 *.iml
+.docs
 
 /bin
 /logs
@@ -39,3 +40,4 @@ __pycache__
 CLAUDE.md
 UBER_GO_CODESTYLE.md
 .claude
+

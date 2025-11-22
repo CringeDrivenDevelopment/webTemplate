@@ -45,7 +45,7 @@ func main() {
 			infra.NewEcho,
 			middlewares.NewLogger,
 			handlers.NewAuth,
-
+			handlers.NewReport,
 			// services and infra
 
 			infra.NewPostgresConnection,

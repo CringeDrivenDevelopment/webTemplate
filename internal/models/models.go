@@ -35,7 +35,14 @@ type WBResult struct {
 	CannotOpen bool
 	SmallArea  bool
 }
-
+type OzonPointInfo struct {
+}
+type OzonResult struct {
+	OzonPointInfo
+	Turnover   int
+	CannotOpen bool
+	SmallArea  bool
+}
 type PointInfoResult struct {
 	MinArea     int
 	Tariff      float64
