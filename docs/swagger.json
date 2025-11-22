@@ -5,7 +5,6 @@
         "contact": {},
         "version": "1.0"
     },
-    "host": "localhost:8080",
     "paths": {
         "/api/auth/v1/login": {
             "post": {

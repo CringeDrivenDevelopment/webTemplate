@@ -19,7 +19,6 @@ import (
 
 // @title           Backend API
 // @version         1.0
-// @host      localhost:8080
 // @securityDefinitions.apikey Bearer
 // @in header
 // @name Authorization

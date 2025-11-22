@@ -66,7 +66,6 @@ definitions:
           type: object
         type: array
     type: object
-host: localhost:8080
 info:
   contact: {}
   title: Backend API
