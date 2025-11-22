@@ -3,10 +3,11 @@ CREATE TABLE IF NOT EXISTS users(
     email TEXT NOT NULL,
     password_hash TEXT NOT NULL
 );
+
 CREATE TABLE IF NOT EXISTS reports(
     user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     shown_at DATE NOT NULL DEFAULT CURRENT_DATE,
     area INTEGER NOT NULL,
     latitude DECIMAL NOT NULL,
-    longitute DECIMAL NOT NULL,
+    longitute DECIMAL NOT NULL
 );

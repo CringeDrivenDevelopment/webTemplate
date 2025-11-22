@@ -28,9 +28,6 @@ import (
 // @name Authorization
 // @description "Type 'Bearer TOKEN' to correctly set the API Key"
 func main() {
-	// TODO: log db requests
-	// TODO: add tracing, logging and metrics
-
 	cfg, err := infra.NewConfig()
 	if err != nil {
 		panic(err)
