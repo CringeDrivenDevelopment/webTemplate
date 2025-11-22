@@ -7,7 +7,6 @@ import (
 	projectroot "github.com/CringeDrivenDevelopment/webTemplate"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
-	_ "github.com/lib/pq"
 	"github.com/pressly/goose/v3"
 	"go.uber.org/fx"
 )

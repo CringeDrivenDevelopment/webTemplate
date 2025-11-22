@@ -65,7 +65,7 @@ USER appuser
 
 # Copy binary and docs
 COPY --from=build --chown=appuser:appuser /bin/server /bin/
-COPY --from=build --chown=appuser:appuser /src/docs /
+COPY --from=build --chown=appuser:appuser /src/docs/swagger.json /docs/
 
 # Set run permissions
 RUN chmod +x /bin/server

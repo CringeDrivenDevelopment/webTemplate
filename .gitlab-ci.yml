@@ -52,6 +52,9 @@ build-e2e-push:
     # Try to pull previous image for cache (ignore errors if it doesn't exist)
     - docker pull ${REGISTRY}/${IMAGE_NAME}:${CACHE_TAG} || true
 
+    # Patch docs for PROD url
+    - find ./docs -type f -exec sed -i 's/localhost:8080/team-20-alpha-xi4ivih9.hack.prodcontest.ru/g' {} +
+
     # Build with inline caching
     - docker build
       --cache-from ${REGISTRY}/${IMAGE_NAME}:${CACHE_TAG}
@@ -104,6 +107,9 @@ deploy:
     PRUNE_COMMAND: "docker system prune -af"
     COMPOSE_BASE: "docker compose -f backend/docker-compose.yml"
     CONTAINER_NAME_SUFFIX: ""
+    SSH_USER: "$ENV_SSH_USER"
+    SSH_HOST: "$ENV_SSH_HOST"
+    SSH_PRIVATE_KEY_BASE64: "$ENV_PRIVATE_KEY_BASE64"
   script:
     - AUTH_COMMAND="echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY --username $CI_REGISTRY_USER --password-stdin";
     - ssh $SSH_ADDRESS "$AUTH_COMMAND"
