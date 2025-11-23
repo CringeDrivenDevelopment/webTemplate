@@ -1,10 +1,22 @@
 package infra
 
 import (
+	"context"
 	"fmt"
 
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc"
+	otelLog "go.opentelemetry.io/otel/log"
+	otelLogSdk "go.opentelemetry.io/otel/sdk/log"
+	"go.opentelemetry.io/otel/sdk/resource"
+	semconv "go.opentelemetry.io/otel/semconv/v1.37.0"
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+)
+
+var (
+	level zap.AtomicLevel
 )
 
 type Logger struct {
@@ -17,24 +29,81 @@ func NewLogger(cfg *Config) (*Logger, error) {
 	var l Logger
 	l.Name = "main"
 
-	var log *zap.Logger
-	var err error
-
+	var config zap.Config
 	if cfg.Debug {
-		log, err = zap.NewDevelopment()
-		if err != nil {
-			return nil, err
-		}
+		config = zap.NewDevelopmentConfig()
+		level = zap.NewAtomicLevelAt(zap.DebugLevel)
 	} else {
-		log, err = zap.NewProduction()
-		if err != nil {
-			return nil, err
+		config = zap.NewProductionConfig()
+		level = zap.NewAtomicLevelAt(zap.InfoLevel)
+	}
+
+	var cores []zapcore.Core
+	consoleCore, err := config.Build(zap.AddCallerSkip(1))
+	if err != nil {
+		return nil, err
+	}
+	cores = append(cores, consoleCore.Core())
+
+	if !cfg.Debug {
+		otlpCore := createOTLPCore(cfg)
+		if otlpCore != nil {
+			cores = append(cores, otlpCore)
 		}
 	}
 
+	log := zap.New(zapcore.NewTee(cores...))
 	l.SugaredLogger = log.Sugar()
 	l.Zap = log
 	return &l, nil
+}
+
+func createOTLPCore(cfg *Config) *SimpleOTLPCore {
+	otlpLogger, err := createOTLPLogger(cfg)
+	if err != nil {
+		return nil
+	}
+
+	return NewSimpleOTLPCore(otlpLogger, level, cfg)
+}
+
+func createOTLPLogger(cfg *Config) (otelLog.Logger, error) {
+	ctx := context.Background()
+
+	exporter, err := createOTLPExporter(ctx, cfg.OTLPCollectorEndpoint)
+	if err != nil {
+		return nil, err
+	}
+
+	rs, err := createResource(ctx, cfg)
+	if err != nil {
+		return nil, err
+	}
+
+	provider := otelLogSdk.NewLoggerProvider(
+		otelLogSdk.WithResource(rs),
+		otelLogSdk.WithProcessor(otelLogSdk.NewBatchProcessor(exporter)),
+	)
+
+	return provider.Logger("app"), nil
+}
+
+func createResource(ctx context.Context, cfg *Config) (*resource.Resource, error) {
+	return resource.New(ctx,
+		resource.WithAttributes(
+			semconv.ServiceName(cfg.ServiceName),
+			attribute.String("env", cfg.ServiceEnvironment),
+			attribute.String("inst", cfg.ServiceInstance),
+			attribute.String("group", cfg.ServiceGroup),
+		),
+	)
+}
+
+func createOTLPExporter(ctx context.Context, endpoint string) (*otlploggrpc.Exporter, error) {
+	return otlploggrpc.New(ctx,
+		otlploggrpc.WithEndpoint(endpoint),
+		otlploggrpc.WithInsecure(),
+	)
 }
 
 type ZapFxLogger struct{ *zap.Logger }

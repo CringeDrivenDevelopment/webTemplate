@@ -3,6 +3,7 @@ package infra
 import (
 	"errors"
 	"fmt"
+	"os"
 	"time"
 
 	"github.com/ilyakaznacheev/cleanenv"
@@ -28,9 +29,14 @@ type Config struct {
 	WBPointInfoApi  string `env:"WB_POINTINFO_API" env-default:"https://pvz-map-backend.wildberries.ru/api/v2/zone/point-info"`
 	OzonPointApi    string `env:"OZON_POINT_API" env-default:"https://pvz-map.ozon.ru/api/task/creation-availability"`
 
-	OTLPCollectorEndpoint string        `env:"OTLP_COLLECTOR_ENDPOINT" env-default:"otel-collector:4317"`
+	OTLPCollectorEndpoint string        `env:"OTLP_COLLECTOR_ENDPOINT" env-default:"localhost:4317"`
 	OTLPCollectorInterval time.Duration `env:"OTLP_COLLECTOR_INTERVAL" env-default:"1m"`
 	BrowserlessURL        string        `env:"BROWSERLESS_URL" env-default:"localhost:3000"`
+
+	ServiceName        string `env:"SERVICE_NAME" env-default:"backend"`
+	ServiceEnvironment string `env:"SERVICE_ENV" env-default:"prod"`
+	ServiceGroup       string `env:"SERVICE_GROUP" env-default:"team-20"`
+	ServiceInstance    string `env:"SERVICE_INSTANCE"`
 }
 
 func NewConfig() (*Config, error) {
@@ -40,8 +46,14 @@ func NewConfig() (*Config, error) {
 	}
 
 	cfg.DbUrl = fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable", cfg.DbUser, cfg.DbPassword, cfg.DbHost, cfg.DbPort, cfg.DbName)
+	cfg.JwtSecret = "dsadas"
 	if cfg.JwtSecret == "" {
 		return nil, errors.New("JWT_SECRET is REQUIRED not to be null")
+	}
+
+	if cfg.ServiceInstance == "" {
+		hostname, _ := os.Hostname()
+		cfg.ServiceInstance = hostname
 	}
 
 	return &cfg, nil

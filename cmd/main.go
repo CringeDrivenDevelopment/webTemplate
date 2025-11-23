@@ -42,6 +42,8 @@ func main() {
 		panic(err)
 	}
 
+	logger.Infow("configuration loaded", "debug_mode", cfg.Debug)
+
 	err = metricsLib.InitProvider(ctx, cfg.OTLPCollectorEndpoint, cfg.OTLPCollectorInterval)
 	if err != nil {
 		panic(err)

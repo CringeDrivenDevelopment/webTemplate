@@ -50,12 +50,16 @@ func (h *Auth) login(echoCtx echo.Context) error {
 	}
 
 	ctx := echoCtx.Request().Context()
-	h.logger.Info("login: " + data.Email)
 
 	token, err := h.authService.Login(ctx, data.Email, data.Password)
 	if err != nil {
 		return utils.Convert(err, h.logger)
 	}
+
+	h.logger.Infow("user logged in",
+		"event", "user_login",
+		"email", data.Email,
+	)
 
 	tokenData := dto.Token{
 		Token: token,
@@ -82,12 +86,17 @@ func (h *Auth) register(echoCtx echo.Context) error {
 	}
 
 	ctx := echoCtx.Request().Context()
-	h.logger.Info("register: " + data.Email)
 
 	id, err := h.userService.Register(ctx, data.Email, data.Password)
 	if err != nil {
 		return utils.Convert(err, h.logger)
 	}
+
+	h.logger.Infow("user registered",
+		"event", "user_registration",
+		"user_id", id,
+		"email", data.Email,
+	)
 
 	token, err := h.authService.GenerateToken(id)
 	if err != nil {

@@ -7,7 +7,7 @@ processors:
   resource:
     attributes:
       - key: deployment.environment
-        value: dev
+        value: prod
         action: insert
   batch:
     send_batch_size: 1000
@@ -17,6 +17,16 @@ exporters:
   prometheus:
     endpoint: "0.0.0.0:8889"
     namespace: "backend"
+  kafka:
+    brokers:
+      - "sage.prodcontest.com:9092"
+    topic: "logs"
+    encoding: "otlp_json"
+    protocol_version: "2.0.0"
+  debug:
+    verbosity: detailed
+    sampling_initial: 5
+    sampling_thereafter: 200
 
 service:
   pipelines:
@@ -24,3 +34,7 @@ service:
       receivers: [ otlp ]
       processors: [ batch, resource ]
       exporters: [ prometheus ]
+    logs:
+      receivers: [ otlp ]
+      processors: [ batch, resource ]
+      exporters: [ debug, kafka ]
